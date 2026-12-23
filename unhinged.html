@@ -862,8 +862,11 @@
 			else spotifyLogin();
 		});
 		updateSpotifyButton();
+		const startDemo = () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist", "Demo-Playlist");
+		// Vor finishSpotifyLogin, damit dessen Meldung nicht überschrieben wird.
+		startDemo();
 		finishSpotifyLogin();
-		elements.demoButton.addEventListener("click", () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist", "Demo-Playlist"));
+		elements.demoButton.addEventListener("click", startDemo);
 		elements.ratingControls.addEventListener("click", event => {
 			const button = event.target.closest("button[data-direction]");
 			if (button && !button.disabled) rate(button.dataset.direction);
