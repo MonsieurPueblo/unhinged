@@ -95,6 +95,8 @@
 		.preview-btn:disabled { cursor: not-allowed; opacity: .46; transform: none; }
 		.preview-btn svg { width: 14px; height: 14px; }
 		.spotify-link { margin-left: 12px; color: var(--muted); font-size: 11px; }
+		.preview-btn[hidden] { display: none; }
+		.spotify-embed iframe { display: block; width: 100%; height: 80px; margin-top: 14px; border: 0; border-radius: 12px; }
 		.card-empty { display: none; min-height: 455px; flex-direction: column; align-items: center; justify-content: center; padding: 25px; }
 		.card-empty.visible { display: flex; }
 		.card-empty .done-mark { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid #3c493c; border-radius: 50%; color: var(--green); font-size: 28px; }
@@ -264,6 +266,7 @@
 						<p class="song-artists" id="song-artists">Importiere eine Playlist oder starte mit der Demo</p>
 						<button class="preview-btn" id="preview-button" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span></button>
 						<a class="spotify-link" id="spotify-link" target="_blank" rel="noreferrer" hidden>Auf Spotify öffnen</a>
+						<div class="spotify-embed" id="spotify-embed"></div>
 					</div>
 					<div class="card-empty" id="card-empty">
 						<span class="done-mark">✓</span>
@@ -301,7 +304,7 @@
 						<div class="legend-row"><span class="legend-icon">😐</span><span>Basst scho</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
 						<div class="legend-row"><span class="legend-icon">💩</span><span>Gschissn</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
 					</div>
-					<div class="notice">30-Sekunden-Previews: über Spotify (Premium nötig), in der Demo über iTunes.</div>
+					<div class="notice">30-Sekunden-Previews: über Spotify, in der Demo über iTunes.</div>
 				</section>
 			</aside>
 		</section>
@@ -343,7 +346,7 @@
 
 		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
 		const elements = Object.fromEntries([
-			"playlist-form", "playlist-url", "spotify-button", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link"
+			"playlist-form", "playlist-url", "spotify-button", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link", "spotify-embed"
 		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
 
 		function setStatus(message, type = "") {
@@ -386,6 +389,7 @@
 		let spotifyPlayback = null;
 		let spotifyPausing = null;
 		let spotifyStopTimer = null;
+		let spotifyFree = false;
 
 		function updateSpotifyButton() {
 			const online = Boolean(readSpotifyTokens());
@@ -400,6 +404,8 @@
 			spotifyDevice = null;
 			spotifyConnection = null;
 			sessionStorage.removeItem(SPOTIFY_TOKENS);
+			spotifyFree = false;
+			updateSpotifyEmbed(currentTrack());
 			updateSpotifyButton();
 		}
 
@@ -526,7 +532,7 @@
 					player.addListener("ready", ({ device_id }) => resolve({ player, deviceId: device_id }));
 					player.addListener("initialization_error", () => fail("Dieser Browser kann Spotify nicht abspielen."));
 					player.addListener("authentication_error", () => fail("Bitte melde dich bei Spotify ab und wieder an."));
-					player.addListener("account_error", () => fail("Für Spotify-Previews braucht es Spotify Premium."));
+					player.addListener("account_error", () => { useSpotifyEmbed(); fail("Für Spotify-Previews braucht es Spotify Premium."); });
 					player.connect();
 				};
 				setTimeout(() => fail("Der Spotify-Player antwortet nicht. Versuche es noch einmal."), 15000);
@@ -557,8 +563,34 @@
 				await new Promise(resolve => setTimeout(resolve, 1000));
 				response = await request();
 			}
-			if (response.status === 403) throw new Error("Für Spotify-Previews braucht es Spotify Premium.");
+			// "Premium nötig" ist der Weg, auf dem sich ein Free-Konto zu erkennen gibt.
+			if (response.status === 403 && (await response.json().catch(() => null))?.error?.reason === "PREMIUM_REQUIRED") return useSpotifyEmbed();
 			if (!response.ok) throw new Error(`Spotify konnte den Song nicht abspielen (HTTP ${response.status}).`);
+		}
+
+		function useSpotifyEmbed() {
+			spotifyFree = true;
+			stopAudio();
+			updateSpotifyEmbed(currentTrack());
+			setStatus("Mit Spotify Free läuft die Preview über den Spotify-Player in der Song-Karte.");
+		}
+
+		function updateSpotifyEmbed(track) {
+			const embed = Boolean(spotifyFree && track?.uri && readSpotifyTokens());
+			const uri = embed ? track.uri : "";
+			elements.previewButton.hidden = embed;
+			elements.spotifyLink.hidden = embed || !track?.uri;
+			if ((elements.spotifyEmbed.dataset.uri || "") === uri) return;
+			elements.spotifyEmbed.dataset.uri = uri;
+			elements.spotifyEmbed.replaceChildren();
+			if (!embed) return;
+			// Jedes Mal ein neues iframe: eine geänderte Adresse würde den Zurück-Button des Browsers füllen.
+			const frame = document.createElement("iframe");
+			const [, type, id] = uri.split(":");
+			frame.src = `https://open.spotify.com/embed/${type}/${id}`;
+			frame.title = "Spotify-Player";
+			frame.allow = "autoplay; clipboard-write; encrypted-media";
+			elements.spotifyEmbed.append(frame);
 		}
 
 		async function playSpotify(track) {
@@ -566,6 +598,7 @@
 				setStatus("Melde dich mit Spotify an, um diesen Song zu hören.");
 				return;
 			}
+			if (spotifyFree) return;
 			const wasPlaying = spotifyPlayback?.track === track;
 			stopAudio();
 			if (wasPlaying) return;
@@ -586,6 +619,7 @@
 				elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg><span>Preview pausieren</span>';
 				setStatus("Preview läuft über Spotify.", "success");
 			} catch (error) {
+				if (spotifyFree) return;
 				if (spotifyPlayback === playback) stopAudio();
 				setStatus(error.message || "Spotify konnte den Song nicht abspielen.", "error");
 			}
@@ -601,7 +635,7 @@
 			elements.playlistUrl.blur();
 			setStatus(`${label} · ${tracks.length} ${tracks.length === 1 ? "Track" : "Tracks"} bereit.`, "success");
 			render();
-			if (tracks.some(track => track.uri) && readSpotifyTokens()) connectSpotifyPlayer().catch(() => {});
+			if (tracks.some(track => track.uri) && readSpotifyTokens() && !spotifyFree) connectSpotifyPlayer().catch(() => {});
 			if (elements.autoPreview.checked) playPreview();
 		}
 
@@ -628,7 +662,7 @@
 			elements.artworkWrap.hidden = !track;
 			elements.songInfo.hidden = !track;
 			if (!track) {
-			elements.spotifyLink.hidden = true;
+				updateSpotifyEmbed(null);
 				elements.previewButton.disabled = true;
 				elements.songCard.classList.toggle("finished", total > 0);
 				if (!total) {
@@ -659,7 +693,6 @@
 			};
 			elements.songTitle.textContent = track.name;
 			elements.songArtists.textContent = track.artists.join(", ") || "Unbekannter Interpret";
-			elements.spotifyLink.hidden = !track.uri;
 			if (track.uri) {
 				const [, type, id] = track.uri.split(":");
 				elements.spotifyLink.href = `https://open.spotify.com/${type}/${id}`;
@@ -667,6 +700,7 @@
 			elements.songCard.classList.remove("finished");
 			stopAudio();
 			updatePreviewButton();
+			updateSpotifyEmbed(track);
 			if (!track.uri && track.preview === null) loadPreview(track).then(() => { if (track === currentTrack()) updatePreviewButton(); });
 		}
 
