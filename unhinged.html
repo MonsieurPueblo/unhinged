@@ -48,7 +48,8 @@
 		.brand { display: flex; align-items: center; gap: 11px; font: 700 19.8px var(--display); letter-spacing: 0; }
 		.brand-logo { width: 37.4px; height: 37.4px; flex: none; }
 		.session-tag { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 12px "DM Mono", monospace; text-transform: uppercase; }
-		.session-tag::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
+		.session-tag::before { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; content: ""; }
+		.session-tag.online::before { background: var(--green); }
 
 		.intro { margin: 64px 0 34px; text-align: center; animation: rise .55s both; }
 		.eyebrow { color: var(--green); font: 500 11px "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
@@ -223,7 +224,7 @@
 				</svg>
 				unhinged
 			</div>
-			<div class="session-tag">Session only</div>
+			<div class="session-tag" id="session-tag">Demo only</div>
 		</header>
 
 		<section class="intro" aria-labelledby="page-title">
@@ -340,7 +341,7 @@
 
 		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
 		const elements = Object.fromEntries([
-			"playlist-form", "playlist-url", "spotify-button", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast"
+			"playlist-form", "playlist-url", "spotify-button", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag"
 		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
 
 		function setStatus(message, type = "") {
@@ -377,7 +378,10 @@
 		const readSpotifyTokens = () => JSON.parse(sessionStorage.getItem("spotifyTokens"));
 
 		function updateSpotifyButton() {
-			elements.spotifyButton.textContent = readSpotifyTokens() ? "Von Spotify abmelden" : "Mit Spotify anmelden";
+			const online = Boolean(readSpotifyTokens());
+			elements.spotifyButton.textContent = online ? "Von Spotify abmelden" : "Mit Spotify anmelden";
+			elements.sessionTag.textContent = online ? "Online Session" : "Demo only";
+			elements.sessionTag.classList.toggle("online", online);
 		}
 
 		function spotifyLogout() {
