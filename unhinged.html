@@ -104,13 +104,17 @@
 		.card-empty p { max-width: 270px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
 		.rating-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 440px; margin: 16px auto 0; }
-		.rate-btn { display: flex; min-height: 68px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 7px; background: #191c19; }
-		.rate-btn:hover { border-color: #687368; background: #222722; }
-		.rate-btn .emoji { font-size: 20px; line-height: 1; }
+		[data-tier="right"] { --tier: #ff7b82; }
+		[data-tier="up"] { --tier: #ffbd79; }
+		[data-tier="down"] { --tier: #ffe184; }
+		[data-tier="left"] { --tier: #e7ee8b; }
+		.rate-btn { display: flex; min-height: 76px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 7px; color: #151715; background: var(--tier); }
+		.rate-btn:hover { filter: brightness(1.08); }
+		.rate-btn .emoji { font-size: 24px; line-height: 1; }
 		.arrow-icon { fill: none; stroke: currentColor; stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; }
-		.rate-btn .arrow-icon { width: 18px; height: 18px; color: #a1a79f; }
+		.rate-btn .arrow-icon { width: 16px; height: 16px; }
 		.demo-btn .arrow-icon { width: 11px; height: 11px; margin-left: 5px; }
-		.rate-btn .tier { color: #c4c9c2; font-size: 10px; }
+		.rate-btn .tier { font: 700 12px var(--display); }
 		.rate-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
 		.control-hint { margin: 10px 0 0; color: #747b73; font-size: 11px; }
 
@@ -136,11 +140,12 @@
 		.export-output[hidden] { display: none; }
 		.export-text { width: 100%; min-height: 125px; resize: vertical; padding: 11px; border: 1px solid var(--line); border-radius: 6px; color: #e1e5de; background: #111411; font: 12px/1.65 "DM Mono", monospace; }
 		.copy-btn { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; border: 1px solid #424942; border-radius: 5px; background: transparent; font-size: 12px; }
-		.tier-legend { display: grid; gap: 9px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
-		.legend-row { display: grid; grid-template-columns: 23px 1fr auto; align-items: center; gap: 8px; color: #d1d6cf; font-size: 11px; }
-		.legend-row .legend-icon { font-size: 15px; }
-		.legend-row .legend-key { display: inline-flex; align-items: center; gap: 5px; color: #798078; font: 10px "DM Mono", monospace; }
-		.legend-key .arrow-icon { width: 11px; height: 11px; }
+		.tier-legend { display: grid; gap: 1px; margin-top: 24px; overflow: hidden; border-radius: 7px; background: #080908; }
+		.legend-row { display: grid; grid-template-columns: 110px 1fr; min-height: 58px; background: #202320; }
+		.legend-tier { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #151715; background: var(--tier); font: 700 12px var(--display); }
+		.legend-row .legend-icon { font-size: 20px; line-height: 1; }
+		.legend-row .legend-key { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #9da39a; font: 10px "DM Mono", monospace; }
+		.legend-key .arrow-icon { width: 13px; height: 13px; }
 		.notice { margin-top: 18px; padding: 11px 12px; border-left: 2px solid #62715e; color: #90978e; background: rgba(255, 255, 255, .025); font-size: 10px; line-height: 1.6; }
 		.toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 11px 15px; border: 1px solid #3e5741; border-radius: 6px; color: var(--ink); background: #202820; font-size: 13px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
 		.toast.show { opacity: 1; transform: translateY(0); }
@@ -187,13 +192,12 @@
 			.deck-heading, .rating-controls { width: min(100%, 420px); }
 			.side-panel { display: grid; grid-template-columns: 1fr; }
 			.side-section + .side-section { margin-top: 23px; }
-			.tier-legend { grid-template-columns: repeat(2, 1fr); }
 			.footer { margin-top: 47px; }
 		}
 		@media (max-width: 380px) {
 			.shell { padding-inline: 12px; }
 			.brand { font-size: 17.6px; }
-			.rate-btn .tier { font-size: 9px; }
+			.rate-btn .tier { font-size: 10px; }
 			.song-title { font-size: 20px; }
 			.graphic-dialog-head { padding-inline: 14px; }
 			.graphic-preview { margin-inline: 10px; }
@@ -275,10 +279,10 @@
 					</div>
 				</article>
 				<div class="rating-controls" id="rating-controls" aria-label="Song bewerten">
-					<button class="rate-btn" type="button" data-direction="left" aria-label="Gschissn, Pfeil links"><span class="emoji">💩</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg><span class="tier">Gschissn</span></button>
-					<button class="rate-btn" type="button" data-direction="down" aria-label="Basst scho, Pfeil runter"><span class="emoji">😐</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg><span class="tier">Basst Scho</span></button>
-					<button class="rate-btn" type="button" data-direction="up" aria-label="Leiwand, Pfeil hoch"><span class="emoji">🔥</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span class="tier">Leiwand</span></button>
-					<button class="rate-btn" type="button" data-direction="right" aria-label="Krocha, Pfeil rechts"><span class="emoji">🤩</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg><span class="tier">Krocha</span></button>
+					<button class="rate-btn" type="button" data-direction="left" data-tier="left" aria-label="Gschissn, Pfeil links"><span class="emoji">💩</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg><span class="tier">Gschissn</span></button>
+					<button class="rate-btn" type="button" data-direction="down" data-tier="down" aria-label="Basst scho, Pfeil runter"><span class="emoji">😐</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg><span class="tier">Basst Scho</span></button>
+					<button class="rate-btn" type="button" data-direction="up" data-tier="up" aria-label="Leiwand, Pfeil hoch"><span class="emoji">🔥</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span class="tier">Leiwand</span></button>
+					<button class="rate-btn" type="button" data-direction="right" data-tier="right" aria-label="Krocha, Pfeil rechts"><span class="emoji">🤩</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg><span class="tier">Krocha</span></button>
 				</div>
 				<p class="control-hint">Drücke die Pfeiltasten oder swipe auf der Karte in die entsprechende Richtung zum Bewerten</p>
 			</div>
@@ -299,10 +303,10 @@
 						<button class="copy-btn" id="copy-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren</button>
 					</div>
 					<div class="tier-legend" aria-label="Bewertungsrichtungen">
-						<div class="legend-row"><span class="legend-icon">🤩</span><span>Krocha</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>RECHTS</span></div>
-						<div class="legend-row"><span class="legend-icon">🔥</span><span>Leiwand</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>HOCH</span></div>
-						<div class="legend-row"><span class="legend-icon">😐</span><span>Basst scho</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
-						<div class="legend-row"><span class="legend-icon">💩</span><span>Gschissn</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
+						<div class="legend-row" data-tier="right"><span class="legend-tier"><span class="legend-icon">🤩</span>Krocha</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>RECHTS</span></div>
+						<div class="legend-row" data-tier="up"><span class="legend-tier"><span class="legend-icon">🔥</span>Leiwand</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>HOCH</span></div>
+						<div class="legend-row" data-tier="down"><span class="legend-tier"><span class="legend-icon">😐</span>Basst scho</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
+						<div class="legend-row" data-tier="left"><span class="legend-tier"><span class="legend-icon">💩</span>Gschissn</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
 					</div>
 					<div class="notice">30-Sekunden-Previews: über Spotify, in der Demo über iTunes.</div>
 				</section>
@@ -928,7 +932,10 @@
 				if (!group.tracks.length) {
 					context.fillStyle = "#737970";
 					context.font = "500 16px 'DM Sans', sans-serif";
-					context.fillText("Noch keine Songs in diesem Tier", labelWidth + 28, rowY + 83);
+					const emptyText = "Noch keine Songs in diesem Tier";
+					const emptyWidth = width - labelWidth - 56;
+					const wraps = context.measureText(emptyText).width > emptyWidth;
+					wrapCanvasText(context, emptyText, labelWidth + 28, rowY + (wraps ? 82 : 93), emptyWidth, 22, 2);
 				} else {
 					group.tracks.forEach((item, index) => {
 						const x = labelWidth + 24 + index * (tileSize + tileGap);
