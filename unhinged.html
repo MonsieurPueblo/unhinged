@@ -60,15 +60,12 @@
 		.import-row { display: flex; gap: 10px; }
 		.playlist-input { flex: 1; min-width: 0; height: 48px; padding: 0 15px; border: 1px solid #3a403a; border-radius: 7px; color: var(--ink); background: #111411; }
 		.playlist-input::placeholder { color: #777e76; }
-		.primary-btn, .demo-btn, .export-btn, .copy-btn, .preview-btn, .rate-btn { cursor: pointer; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
-		.primary-btn:hover, .demo-btn:hover, .export-btn:hover, .copy-btn:hover, .preview-btn:hover, .rate-btn:hover { transform: translateY(-2px); }
+		.primary-btn, .demo-btn, .spotify-btn, .export-btn, .copy-btn, .preview-btn, .rate-btn { cursor: pointer; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+		.primary-btn:hover, .demo-btn:hover, .spotify-btn:hover, .export-btn:hover, .copy-btn:hover, .preview-btn:hover, .rate-btn:hover { transform: translateY(-2px); }
 		.primary-btn { display: inline-flex; height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 0; border-radius: 7px; color: #0e160f; background: var(--green); font-weight: 700; }
 		.primary-btn svg { width: 17px; height: 17px; }
 		.import-options { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 12px; }
-		.token-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--muted); font-size: 12px; }
-		.token-input { width: min(310px, 38vw); padding: 8px 10px; border: 1px solid #3a403a; border-radius: 5px; color: var(--ink); background: #111411; font: 11px "DM Mono", monospace; }
-		.token-input::placeholder { color: #777e76; }
-		.token-input:focus { border-color: #687368; }
+		.spotify-btn { padding: 7px 14px; border: 1px solid var(--green); border-radius: 20px; color: var(--green); background: transparent; font-size: 12px; font-weight: 700; white-space: nowrap; }
 		.demo-btn { padding: 7px 10px; border: 1px solid #424a42; border-radius: 5px; color: var(--ink); background: transparent; font-size: 12px; white-space: nowrap; }
 		.api-note { max-width: 780px; margin: 10px auto 0; color: #838b82; font-size: 11px; line-height: 1.55; text-align: center; }
 		.api-note a { color: #b6c4b5; }
@@ -178,9 +175,7 @@
 			.import-row { flex-direction: column; }
 			.primary-btn { width: 100%; }
 			.import-options { flex-direction: column; align-items: stretch; }
-			.token-wrap { align-items: flex-start; flex-direction: column; gap: 3px; }
-			.token-input { width: 100%; }
-			.demo-btn { align-self: flex-start; }
+			.demo-btn, .spotify-btn { align-self: flex-start; }
 			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
 			.deck-column, .side-panel { width: 100%; }
@@ -244,13 +239,11 @@
 				<button class="primary-btn" type="submit"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden</button>
 			</form>
 			<div class="import-options">
-				<label class="token-wrap" for="access-token">Spotify-Token
-					<input class="token-input" id="access-token" type="password" placeholder="Token hier einfügen" autocomplete="off" spellcheck="false">
-				</label>
+				<button class="spotify-btn" id="spotify-button" type="button">Mit Spotify anmelden</button>
 				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
 			</div>
 		</section>
-		<p class="api-note">Spotify benötigt für Playlist-Daten ein OAuth-Token und gibt Songs nur für eigene oder gemeinsame Playlists frei. Hier eingefügte Tokens bleiben nur in diesem Tab und werden nicht gespeichert. <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">Spotify Web API</a></p>
+		<p class="api-note">Die Anmeldung läuft direkt bei Spotify und gilt nur für diesen Tab. Spotify gibt Songs nur für eigene oder gemeinsame Playlists frei, und dein Konto muss für diese App freigeschaltet sein. <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">Spotify Web API</a></p>
 
 		<section class="workspace" aria-label="Playlist bewerten">
 			<div class="deck-column">
@@ -347,7 +340,7 @@
 
 		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
 		const elements = Object.fromEntries([
-			"playlist-form", "playlist-url", "access-token", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast"
+			"playlist-form", "playlist-url", "spotify-button", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast"
 		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
 
 		function setStatus(message, type = "") {
@@ -375,6 +368,88 @@
 			}
 		}
 
+		// Anmeldung per PKCE: Die Client ID ist öffentlich, ein Client Secret braucht es nicht.
+		const SPOTIFY_CLIENT_ID = "16511ea35cde4cbca32877c5381ca1ba";
+		const SPOTIFY_REDIRECT_URI = location.origin + location.pathname;
+
+		const base64Url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+		const randomString = () => base64Url(crypto.getRandomValues(new Uint8Array(48)));
+		const readSpotifyTokens = () => JSON.parse(sessionStorage.getItem("spotifyTokens"));
+
+		function updateSpotifyButton() {
+			elements.spotifyButton.textContent = readSpotifyTokens() ? "Von Spotify abmelden" : "Mit Spotify anmelden";
+		}
+
+		function spotifyLogout() {
+			sessionStorage.removeItem("spotifyTokens");
+			updateSpotifyButton();
+		}
+
+		async function spotifyLogin() {
+			if (location.protocol === "file:") {
+				showToast("Die Anmeldung funktioniert nur auf der veröffentlichten Website.");
+				return;
+			}
+			const verifier = randomString();
+			const loginState = randomString();
+			sessionStorage.setItem("spotifyLogin", JSON.stringify({ verifier, state: loginState, playlist: elements.playlistUrl.value }));
+			const challenge = base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+			location.assign(`https://accounts.spotify.com/authorize?${new URLSearchParams({
+				client_id: SPOTIFY_CLIENT_ID,
+				response_type: "code",
+				redirect_uri: SPOTIFY_REDIRECT_URI,
+				scope: "playlist-read-private playlist-read-collaborative",
+				state: loginState,
+				code_challenge_method: "S256",
+				code_challenge: challenge,
+				show_dialog: "true"
+			})}`);
+		}
+
+		async function requestSpotifyTokens(params) {
+			const response = await fetch("https://accounts.spotify.com/api/token", {
+				method: "POST",
+				body: new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, ...params })
+			});
+			if (!response.ok) {
+				if (response.status === 400) spotifyLogout();
+				throw new Error("Spotify-Anmeldung fehlgeschlagen. Bitte melde dich erneut an.");
+			}
+			const json = await response.json();
+			sessionStorage.setItem("spotifyTokens", JSON.stringify({
+				access: json.access_token,
+				refresh: json.refresh_token || params.refresh_token,
+				expiresAt: Date.now() + json.expires_in * 1000
+			}));
+			updateSpotifyButton();
+		}
+
+		async function getSpotifyToken() {
+			const tokens = readSpotifyTokens();
+			if (Date.now() < tokens.expiresAt - 60000) return tokens.access;
+			await requestSpotifyTokens({ grant_type: "refresh_token", refresh_token: tokens.refresh });
+			return readSpotifyTokens().access;
+		}
+
+		async function finishSpotifyLogin() {
+			const params = new URLSearchParams(location.search);
+			if (!params.has("code") && !params.has("error")) return;
+			const login = JSON.parse(sessionStorage.getItem("spotifyLogin"));
+			sessionStorage.removeItem("spotifyLogin");
+			history.replaceState(null, "", location.pathname + location.hash);
+			try {
+				if (!login || params.get("state") !== login.state) throw new Error("Spotify-Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut.");
+				elements.playlistUrl.value = login.playlist;
+				if (params.has("error")) throw new Error("Spotify-Anmeldung abgebrochen.");
+				await requestSpotifyTokens({ grant_type: "authorization_code", code: params.get("code"), redirect_uri: SPOTIFY_REDIRECT_URI, code_verifier: login.verifier });
+				showToast("Mit Spotify angemeldet.");
+				setStatus("Mit Spotify angemeldet. Du kannst jetzt eine Playlist laden.", "success");
+			} catch (error) {
+				showToast(error.message);
+				setStatus(error.message, "error");
+			}
+		}
+
 		function normalizeTrack(entry) {
 			const track = entry?.item;
 			if (!track || track.is_local || !track.name) return null;
@@ -393,8 +468,11 @@
 			while (next) {
 				const response = await fetch(next, { headers: { Authorization: `Bearer ${token}` } });
 				if (!response.ok) {
-					if (response.status === 401) throw new Error("Token ungültig oder abgelaufen. Erstelle einen neuen Spotify-Token.");
-					if (response.status === 403) throw new Error("Spotify verweigert den Zugriff. Songs gibt es nur für Playlists, die dir gehören oder an denen du mitarbeitest.");
+					if (response.status === 401) {
+						spotifyLogout();
+						throw new Error("Spotify-Anmeldung abgelaufen. Bitte melde dich erneut an.");
+					}
+					if (response.status === 403) throw new Error("Spotify verweigert den Zugriff. Songs gibt es nur für Playlists, die dir gehören oder an denen du mitarbeitest, und dein Konto muss freigeschaltet sein.");
 					if (response.status === 404) throw new Error("Playlist nicht gefunden oder nicht öffentlich verfügbar.");
 					throw new Error(`Spotify API antwortet mit HTTP ${response.status}.`);
 				}
@@ -745,9 +823,9 @@
 				setStatus("Das sieht nicht nach einem Spotify-Playlist-Link oder einer Playlist-URI aus.", "error");
 				return;
 			}
-			const token = elements.accessToken.value.trim();
-			if (!token) {
-				setStatus("Für den Spotify-Import brauchst du ein OAuth-Token. Teste die App bis dahin mit „Demo ausprobieren“.", "error");
+			if (!readSpotifyTokens()) {
+				setStatus("Melde dich zuerst mit Spotify an. Zum Testen geht auch „Demo ausprobieren“.", "error");
+				showToast("Bitte melde dich zuerst mit Spotify an.");
 				return;
 			}
 			const submit = elements.playlistForm.querySelector("button[type=submit]");
@@ -755,7 +833,7 @@
 			submit.textContent = "Lädt …";
 			setStatus("Playlist wird von Spotify geladen …");
 			try {
-				const tracks = await fetchPlaylist(playlistId, token);
+				const tracks = await fetchPlaylist(playlistId, await getSpotifyToken());
 				if (!tracks.length) throw new Error("In dieser Playlist wurden keine abspielbaren Tracks gefunden.");
 				setTracks(tracks, "Spotify-Playlist geladen");
 			} catch (error) {
@@ -766,6 +844,12 @@
 			}
 		});
 
+		elements.spotifyButton.addEventListener("click", () => {
+			if (readSpotifyTokens()) spotifyLogout();
+			else spotifyLogin();
+		});
+		updateSpotifyButton();
+		finishSpotifyLogin();
 		elements.demoButton.addEventListener("click", () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist"));
 		elements.ratingControls.addEventListener("click", event => {
 			const button = event.target.closest("button[data-direction]");

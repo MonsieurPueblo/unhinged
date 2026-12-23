@@ -20,6 +20,18 @@ Alle bisherigen Links sperren und einen neuen erzeugen:
 python veroeffentlichen.py --neu
 ```
 
+## Spotify-Anmeldung
+
+Die Einstellungen liegen im [Spotify-Dashboard](https://developer.spotify.com/dashboard):
+
+- **Redirect URI:** genau `https://monsieurpueblo.github.io/unhinged/`
+- **User Management:** Freunde mit Name und Spotify-E-Mail eintragen (maximal fünf). Ohne Eintrag können sie keine Playlists laden.
+- Der App-Besitzer braucht Spotify Premium.
+
+Die Client ID steht in `unhinged.html` und ist nicht geheim. Das Client Secret gehört nirgends in dieses Projekt.
+
+Laden lassen sich nur Playlists, die der angemeldeten Person gehören oder an denen sie mitarbeitet. Die Anmeldung funktioniert nur auf der veröffentlichten Website, nicht beim Öffnen der Datei auf dem PC.
+
 ## GitHub-Einstellung
 
 Unter **Settings → Pages**: *Deploy from a branch*, Branch `main`, Ordner **`/docs`**. Niemals `/ (root)` wählen, sonst ist die unverschlüsselte `unhinged.html` öffentlich abrufbar.
