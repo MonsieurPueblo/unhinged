@@ -66,8 +66,9 @@
 		.primary-btn svg { width: 17px; height: 17px; }
 		.import-options { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 12px; }
 		.token-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--muted); font-size: 12px; }
-		.token-input { width: min(310px, 38vw); padding: 8px 10px; border: 1px solid transparent; border-radius: 5px; color: var(--ink); background: transparent; font: 11px "DM Mono", monospace; }
-		.token-input:focus { border-color: var(--line); background: #111411; }
+		.token-input { width: min(310px, 38vw); padding: 8px 10px; border: 1px solid #3a403a; border-radius: 5px; color: var(--ink); background: #111411; font: 11px "DM Mono", monospace; }
+		.token-input::placeholder { color: #777e76; }
+		.token-input:focus { border-color: #687368; }
 		.demo-btn { padding: 7px 10px; border: 1px solid #424a42; border-radius: 5px; color: var(--ink); background: transparent; font-size: 12px; white-space: nowrap; }
 		.api-note { max-width: 780px; margin: 10px auto 0; color: #838b82; font-size: 11px; line-height: 1.55; text-align: center; }
 		.api-note a { color: #b6c4b5; }
@@ -178,7 +179,7 @@
 			.primary-btn { width: 100%; }
 			.import-options { flex-direction: column; align-items: stretch; }
 			.token-wrap { align-items: flex-start; flex-direction: column; gap: 3px; }
-			.token-input { width: 100%; padding-left: 0; }
+			.token-input { width: 100%; }
 			.demo-btn { align-self: flex-start; }
 			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
@@ -243,8 +244,8 @@
 				<button class="primary-btn" type="submit"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden</button>
 			</form>
 			<div class="import-options">
-				<label class="token-wrap" for="access-token">Optionaler Spotify-Token
-					<input class="token-input" id="access-token" type="password" placeholder="Für Playlist-Import erforderlich" autocomplete="off" spellcheck="false">
+				<label class="token-wrap" for="access-token">Spotify-Token
+					<input class="token-input" id="access-token" type="password" placeholder="Token hier einfügen" autocomplete="off" spellcheck="false">
 				</label>
 				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
 			</div>
