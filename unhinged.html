@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#101210">
+	<title>Unhinged — Rate your friends taste</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: dark;
+			--ink: #f2f3ed;
+			--muted: #9da39a;
+			--canvas: #101210;
+			--panel: #191c19;
+			--line: #303630;
+			--green: #1ed760;
+			--coral: #ff765e;
+			--yellow: #f4cf67;
+			--font: "DM Sans", sans-serif;
+			--display: "Space Grotesk", sans-serif;
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			min-width: 320px;
+			min-height: 100vh;
+			margin: 0;
+			color: var(--ink);
+			background:
+				radial-gradient(ellipse at 50% 12%, rgba(52, 94, 59, .25), transparent 43%),
+				radial-gradient(ellipse at 88% 82%, rgba(255, 118, 94, .08), transparent 30%),
+				var(--canvas);
+			font-family: var(--font);
+		}
+
+		button, input { font: inherit; }
+		button { color: inherit; }
+		button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+			outline: 2px solid var(--green);
+			outline-offset: 3px;
+		}
+
+		.shell { max-width: 1240px; margin: auto; padding: 28px 42px 52px; }
+		.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+		.brand { display: flex; align-items: center; gap: 11px; font: 700 18px var(--display); letter-spacing: 0; }
+		.brand-logo { width: 34px; height: 34px; flex: none; }
+		.session-tag { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 12px "DM Mono", monospace; text-transform: uppercase; }
+		.session-tag::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
+
+		.intro { margin: 64px 0 34px; text-align: center; animation: rise .55s both; }
+		.eyebrow { color: var(--green); font: 500 11px "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+		h1 { margin: 13px 0 10px; font: 700 clamp(38px, 5vw, 58px)/1.03 var(--display); }
+		h1 span { color: var(--green); }
+		.intro p { max-width: 490px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.65; }
+
+		.import-panel { max-width: 780px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(25, 28, 25, .92); }
+		.import-row { display: flex; gap: 10px; }
+		.playlist-input { flex: 1; min-width: 0; height: 48px; padding: 0 15px; border: 1px solid #3a403a; border-radius: 7px; color: var(--ink); background: #111411; }
+		.playlist-input::placeholder { color: #777e76; }
+		.primary-btn, .demo-btn, .export-btn, .copy-btn, .preview-btn, .rate-btn { cursor: pointer; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+		.primary-btn:hover, .demo-btn:hover, .export-btn:hover, .copy-btn:hover, .preview-btn:hover, .rate-btn:hover { transform: translateY(-2px); }
+		.primary-btn { display: inline-flex; height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 0; border-radius: 7px; color: #0e160f; background: var(--green); font-weight: 700; }
+		.primary-btn svg { width: 17px; height: 17px; }
+		.import-options { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 12px; }
+		.token-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--muted); font-size: 12px; }
+		.token-input { width: min(310px, 38vw); padding: 8px 10px; border: 1px solid transparent; border-radius: 5px; color: var(--ink); background: transparent; font: 11px "DM Mono", monospace; }
+		.token-input:focus { border-color: var(--line); background: #111411; }
+		.demo-btn { padding: 7px 10px; border: 1px solid #424a42; border-radius: 5px; color: var(--ink); background: transparent; font-size: 12px; white-space: nowrap; }
+		.api-note { max-width: 780px; margin: 10px auto 0; color: #838b82; font-size: 11px; line-height: 1.55; text-align: center; }
+		.api-note a { color: #b6c4b5; }
+
+		.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 265px; gap: 44px; align-items: start; max-width: 990px; margin: 62px auto 0; }
+		.deck-column { min-width: 0; text-align: center; }
+		.deck-heading { display: flex; align-items: center; justify-content: space-between; max-width: 440px; margin: 0 auto 13px; color: var(--muted); font: 11px "DM Mono", monospace; letter-spacing: .07em; text-transform: uppercase; }
+		.progress-track { width: 105px; height: 3px; overflow: hidden; border-radius: 3px; background: #353a34; }
+		.progress-fill { width: 0; height: 100%; background: var(--green); transition: width .3s ease; }
+		.song-card { position: relative; width: min(100%, 440px); min-height: 490px; margin: auto; padding: 17px; overflow: hidden; border: 1px solid #323832; border-radius: 11px; background: linear-gradient(150deg, #242824, #171a17 65%); box-shadow: 0 24px 70px rgba(0, 0, 0, .28); touch-action: none; user-select: none; cursor: grab; transform: translateX(0) rotate(0); transition: transform .18s ease, opacity .18s ease; }
+		.song-card.dragging { transition: none; cursor: grabbing; }
+		.artwork-wrap { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 7px; background: #343a34; }
+		.artwork { display: block; width: 100%; height: 100%; object-fit: cover; }
+		.art-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, #263b2b, #b85b42); font: 700 48px var(--display); }
+		.art-fallback[hidden] { display: none; }
+		.swipe-overlay { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .12s ease; pointer-events: none; }
+		.swipe-overlay span { padding: 12px 18px; border: 2px solid currentColor; border-radius: 7px; background: rgba(16, 18, 16, .78); font: 700 21px var(--display); text-transform: uppercase; transform: rotate(-8deg); }
+		.swipe-overlay.left { color: #e5a5a5; }
+		.swipe-overlay.up { color: var(--coral); }
+		.swipe-overlay.down { color: #a7d2ff; }
+		.swipe-overlay.right { color: var(--yellow); }
+		.song-info { padding: 17px 3px 4px; text-align: left; }
+		.song-title { overflow: hidden; margin: 0 0 4px; font: 700 23px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+		.song-artists { overflow: hidden; margin: 0; color: var(--muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+		.preview-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 7px 10px; border: 1px solid #414841; border-radius: 5px; color: #d3d8d1; background: transparent; font-size: 12px; }
+		.preview-btn:disabled { cursor: not-allowed; opacity: .46; transform: none; }
+		.preview-btn svg { width: 14px; height: 14px; }
+		.card-empty { display: none; min-height: 455px; flex-direction: column; align-items: center; justify-content: center; padding: 25px; }
+		.card-empty.visible { display: flex; }
+		.card-empty .done-mark { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid #3c493c; border-radius: 50%; color: var(--green); font-size: 28px; }
+		.card-empty h2 { margin: 18px 0 6px; font: 700 25px var(--display); }
+		.card-empty p { max-width: 270px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+		.rating-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 440px; margin: 16px auto 0; }
+		.rate-btn { display: flex; min-height: 68px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 7px; background: #191c19; }
+		.rate-btn:hover { border-color: #687368; background: #222722; }
+		.rate-btn .emoji { font-size: 20px; line-height: 1; }
+		.arrow-icon { fill: none; stroke: currentColor; stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; }
+		.rate-btn .arrow-icon { width: 18px; height: 18px; color: #a1a79f; }
+		.demo-btn .arrow-icon { width: 11px; height: 11px; margin-left: 5px; }
+		.rate-btn .tier { color: #c4c9c2; font-size: 10px; }
+		.rate-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+		.control-hint { margin: 10px 0 0; color: #747b73; font-size: 11px; }
+
+		.side-panel { padding-top: 4px; }
+		.side-section + .side-section { margin-top: 30px; }
+		.side-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font: 700 14px var(--display); }
+		.side-title .count { color: var(--muted); font: 11px "DM Mono", monospace; }
+		.auto-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 15px; border-bottom: 1px solid var(--line); color: #d7dbd5; font-size: 12px; }
+		.switch { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
+		.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+		.switch-track { position: absolute; inset: 0; border-radius: 20px; background: #444a43; cursor: pointer; transition: background .16s ease; }
+		.switch-track::after { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; content: ""; transition: transform .16s ease; }
+		.switch input:checked + .switch-track { background: #13863b; }
+		.switch input:checked + .switch-track::after { transform: translateX(16px); }
+		.switch input:focus-visible + .switch-track { outline: 2px solid var(--green); outline-offset: 3px; }
+		.status { min-height: 34px; padding-top: 11px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+		.status.error { color: #ff9685; }
+		.status.success { color: var(--green); }
+		.export-btn { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #46684d; border-radius: 6px; color: #dff4e3; background: #1b2b1e; font-size: 12px; font-weight: 700; }
+		.export-btn svg, .copy-btn svg { width: 15px; height: 15px; }
+		.graphic-export-btn { margin-top: 8px; border-color: #424942; color: #e1e5de; background: #242824; }
+		.export-output { margin-top: 11px; }
+		.export-output[hidden] { display: none; }
+		.export-text { width: 100%; min-height: 125px; resize: vertical; padding: 11px; border: 1px solid var(--line); border-radius: 6px; color: #e1e5de; background: #111411; font: 12px/1.65 "DM Mono", monospace; }
+		.copy-btn { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; border: 1px solid #424942; border-radius: 5px; background: transparent; font-size: 12px; }
+		.tier-legend { display: grid; gap: 9px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+		.legend-row { display: grid; grid-template-columns: 23px 1fr auto; align-items: center; gap: 8px; color: #d1d6cf; font-size: 11px; }
+		.legend-row .legend-icon { font-size: 15px; }
+		.legend-row .legend-key { display: inline-flex; align-items: center; gap: 5px; color: #798078; font: 10px "DM Mono", monospace; }
+		.legend-key .arrow-icon { width: 11px; height: 11px; }
+		.notice { margin-top: 18px; padding: 11px 12px; border-left: 2px solid #62715e; color: #90978e; background: rgba(255, 255, 255, .025); font-size: 10px; line-height: 1.6; }
+		.toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 11px 15px; border: 1px solid #3e5741; border-radius: 6px; color: var(--ink); background: #202820; font-size: 13px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+		.toast.show { opacity: 1; transform: translateY(0); }
+		.graphic-dialog { width: min(1120px, 96vw); max-width: none; max-height: 94vh; padding: 0; overflow: hidden; border: 1px solid #414841; border-radius: 10px; color: var(--ink); background: #171a17; }
+		.graphic-dialog::backdrop { background: rgba(0, 0, 0, .78); backdrop-filter: blur(5px); }
+		.graphic-dialog-shell { display: flex; max-height: 94vh; flex-direction: column; }
+		.graphic-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 20px 22px 14px; }
+		.graphic-dialog-head h2 { margin: 0; font: 700 20px var(--display); }
+		.graphic-dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+		.graphic-close { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 5px; background: transparent; cursor: pointer; }
+		.graphic-close svg { width: 17px; height: 17px; }
+		.graphic-preview { min-height: 160px; max-height: calc(94vh - 150px); margin: 0 16px; overflow: auto; border: 1px solid #303630; border-radius: 6px; background: #101210; }
+		#tierlist-canvas { display: block; width: 100%; height: auto; }
+		.graphic-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 18px 18px; }
+		.graphic-action { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #424942; border-radius: 5px; background: #222722; font-size: 12px; font-weight: 700; cursor: pointer; }
+		.graphic-action.primary { border-color: #46684d; color: #102015; background: var(--green); }
+		.graphic-action svg { width: 16px; height: 16px; }
+		.footer { margin-top: 72px; color: #737970; font: 10px "DM Mono", monospace; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
+		.footer span { color: var(--green); }
+		.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+		@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+		@media (max-width: 820px) {
+			.shell { padding: 22px 22px 38px; }
+			.intro { margin-top: 47px; }
+			.workspace { grid-template-columns: minmax(0, 1fr) 220px; gap: 24px; margin-top: 45px; }
+			.song-card { min-height: 0; }
+			.card-empty { min-height: 360px; }
+		}
+		@media (max-width: 650px) {
+			.shell { padding: 18px 16px 32px; }
+			.session-tag { font-size: 10px; }
+			.intro { margin: 43px 0 25px; }
+			.intro p { max-width: 360px; font-size: 14px; }
+			.import-panel { padding: 12px; }
+			.import-row { flex-direction: column; }
+			.primary-btn { width: 100%; }
+			.import-options { flex-direction: column; align-items: stretch; }
+			.token-wrap { align-items: flex-start; flex-direction: column; gap: 3px; }
+			.token-input { width: 100%; padding-left: 0; }
+			.demo-btn { align-self: flex-start; }
+			.api-note { text-align: left; }
+			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
+			.deck-column, .side-panel { width: 100%; }
+			.song-card { width: min(100%, 420px); }
+			.deck-heading, .rating-controls { width: min(100%, 420px); }
+			.side-panel { display: grid; grid-template-columns: 1fr; }
+			.side-section + .side-section { margin-top: 23px; }
+			.tier-legend { grid-template-columns: repeat(2, 1fr); }
+			.footer { margin-top: 47px; }
+		}
+		@media (max-width: 380px) {
+			.shell { padding-inline: 12px; }
+			.brand { font-size: 16px; }
+			.rate-btn .tier { font-size: 9px; }
+			.song-title { font-size: 20px; }
+			.graphic-dialog-head { padding-inline: 14px; }
+			.graphic-preview { margin-inline: 10px; }
+			.graphic-actions { padding-inline: 10px; }
+			.graphic-action { flex: 1; padding-inline: 8px; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="shell">
+		<header class="topbar">
+			<div class="brand">
+				<svg class="brand-logo" viewBox="0 0 1000 1000" stroke-miterlimit="10" aria-hidden="true">
+					<circle fill="#1ed760" cx="500" cy="500" r="500"/>
+					<g fill="none" stroke="#000" stroke-width="56">
+						<path d="M370.7 394.1c-45.2.4-90 3.4-134.8 8.9-34.3 4.5-77.8-14.2-84.4-51.8-.2-1.2-.3-1.8-.6-2.9-8.1-40.9 31.2-72 67.9-76.7 50.3-6.2 100.7-9.6 151.3-10 37.1-.1 79.3 25.7 76.7 67.1-.1 1.2-.1 1.8-.2 3-2.3 37.3-40.6 62.9-75.9 62.4z"/>
+						<path d="M795.8 479.8c-41.7-17.4-84-32.3-127.4-44.9-33.3-9.4-65.2-43.8-56.4-80.6.2-1.2.4-1.8.6-2.9 8.6-40.6 56.3-54 91.9-43.9 48.7 14.1 96.3 30.8 143.1 50.4 34.2 14.5 63.6 55 44.8 92.2-.5 1.1-.8 1.6-1.3 2.7-17.2 33.4-63 41.4-95.3 27z"/>
+					</g>
+					<path stroke="#1ed760" stroke-width="21" d="M690.1 343.4c-103.2-28.2-208.7-42.7-315.7-43.3-16.2 0-32.5 11-32.8 28.2 1.4 16 16.9 27.9 32.8 27.3 102 .6 202.4 14.4 300.8 41.3 14.3 3.5 34.4-1.2 38.9-17.4 4.8-16.2-8.7-32.4-24-36.1z"/>
+					<path fill="none" stroke="#1ed760" stroke-width="26" d="M533.9 310.3c-2.6 18.7-5.1 37.5-7.7 56.2"/>
+					<g stroke="#000" stroke-width="26" stroke-linecap="round">
+						<path fill="#1ed760" d="M543.4 240.9c2.5-18.4 5.1-36.8 7.6-55.2"/>
+						<path fill="#1ed760" d="M516.6 436c-2.5 18.4-5.1 36.8-7.6 55.2"/>
+						<path fill="none" d="M601.1 253.8c17.3-10.7 34.8-20.9 52.5-30.9M484.3 237.8c-13.8-14.9-27.9-29.5-42.3-43.9M566.4 440.5c9.7 15.6 19.1 31.4 28.1 47.4M467.5 426.9c-13.5 12.4-26.8 25.1-39.8 38"/>
+					</g>
+					<path stroke="#000" stroke-width="13" d="M796.6 672.6c-10.2 18.8-33.8 25.9-52.6 15.7-77.3-41.8-161-69.3-248.8-81.6-87.8-12.3-175.8-9-261.7 9.9-4.7 1-9.3 1.2-13.8.5-15.6-2.2-28.9-13.8-32.5-30.1-4.6-20.9 8.6-41.6 29.6-46.2 94.9-20.9 192.2-24.6 289.2-11 96.9 13.6 189.5 44 274.9 90.2 14.9 10.1 21.9 33.7 11.7 52.6z"/>
+					<path stroke="#000" stroke-width="30" d="M730.9 835.8c-6.2 11-18.3 16.5-30.1 14.8-3.6-.5-7.2-1.7-10.6-3.6-66.1-37.6-138.1-62.1-214.1-72.8-76-10.7-152-7-225.9 11-16 3.9-32.2-5.9-36.1-22-3.9-16 5.9-32.2 22-36.1 81.3-19.7 164.8-23.8 248.2-12.1s162.6 38.7 235.3 80c14.4 8.3 19.5 26.5 11.3 40.8z"/>
+				</svg>
+				unhinged
+			</div>
+			<div class="session-tag">Session only</div>
+		</header>
+
+		<section class="intro" aria-labelledby="page-title">
+			<div class="eyebrow">Die Playlist-Tierlist</div>
+			<h1 id="page-title">We listen and we <s>don't</s> <span>judge.</span></h1>
+			<p>Track für Track. Von Krocha bis gschissn.</p>
+		</section>
+
+		<section class="import-panel" aria-label="Playlist importieren">
+			<form class="import-row" id="playlist-form">
+				<label class="sr-only" for="playlist-url">Spotify-Playlist-Link</label>
+				<input class="playlist-input" id="playlist-url" type="url" placeholder="Spotify-Playlist-Link einfügen …" autocomplete="url">
+				<button class="primary-btn" type="submit"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden</button>
+			</form>
+			<div class="import-options">
+				<label class="token-wrap" for="access-token">Optionaler Spotify-Token
+					<input class="token-input" id="access-token" type="password" placeholder="Für Playlist-Import erforderlich" autocomplete="off" spellcheck="false">
+				</label>
+				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+			</div>
+		</section>
+		<p class="api-note">Spotify benötigt für Playlist-Daten ein OAuth-Token. Hier eingefügte Tokens bleiben nur in diesem Tab und werden nicht gespeichert. <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">Spotify Web API</a></p>
+
+		<section class="workspace" aria-label="Playlist bewerten">
+			<div class="deck-column">
+				<div class="deck-heading"><span id="track-position">Noch keine Playlist</span><span class="progress-track" aria-hidden="true"><span class="progress-fill" id="progress-fill"></span></span></div>
+				<article class="song-card" id="song-card" aria-label="Aktueller Song">
+					<div class="artwork-wrap" id="artwork-wrap">
+						<img class="artwork" id="artwork" alt="Albumcover" draggable="false" hidden>
+						<div class="art-fallback" id="art-fallback" hidden aria-hidden="true">♪</div>
+						<div class="swipe-overlay left" id="overlay-left"><span>💀 Bottom Tier</span></div>
+						<div class="swipe-overlay up" id="overlay-up"><span>🔥 Second Tier</span></div>
+						<div class="swipe-overlay down" id="overlay-down"><span>🙂 Third Tier</span></div>
+						<div class="swipe-overlay right" id="overlay-right"><span>🏆 Top Tier</span></div>
+					</div>
+					<div class="song-info" id="song-info">
+						<h2 class="song-title" id="song-title">Dein nächster Lieblingssong?</h2>
+						<p class="song-artists" id="song-artists">Importiere eine Playlist oder starte mit der Demo</p>
+						<button class="preview-btn" id="preview-button" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span></button>
+					</div>
+					<div class="card-empty" id="card-empty">
+						<span class="done-mark">✓</span>
+						<h2>Playlist durch.</h2>
+						<p>Alle Tracks haben ihr Urteil. Exportiere deine Tierlist oder lade die nächste Playlist.</p>
+					</div>
+				</article>
+				<div class="rating-controls" id="rating-controls" aria-label="Song bewerten">
+					<button class="rate-btn" type="button" data-direction="left" aria-label="Bottom Tier, Pfeil links"><span class="emoji">💀</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg><span class="tier">Bottom</span></button>
+					<button class="rate-btn" type="button" data-direction="up" aria-label="Second Tier, Pfeil hoch"><span class="emoji">🔥</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span class="tier">Second</span></button>
+					<button class="rate-btn" type="button" data-direction="down" aria-label="Third Tier, Pfeil runter"><span class="emoji">🙂</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg><span class="tier">Third</span></button>
+					<button class="rate-btn" type="button" data-direction="right" aria-label="Top Tier, Pfeil rechts"><span class="emoji">🏆</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg><span class="tier">Top Tier</span></button>
+				</div>
+				<p class="control-hint">Swipe auf der Karte in die entsprechende Richtung zum Bewerten</p>
+			</div>
+
+			<aside class="side-panel" aria-label="Fortschritt und Export">
+				<section class="side-section">
+					<h2 class="side-title">Deine Session <span class="count" id="rated-count">0 / 0</span></h2>
+					<label class="auto-preview"><span>Auto-Preview</span><span class="switch"><input id="auto-preview" type="checkbox" aria-label="Auto-Preview aktivieren"><span class="switch-track"></span></span></label>
+					<div class="status" id="status" role="status" aria-live="polite">Deine Bewertungen bleiben nur während dieser Sitzung erhalten.</div>
+				</section>
+				<section class="side-section">
+					<h2 class="side-title">Dein Urteil <span class="count" id="export-count">0 Tracks</span></h2>
+					<button class="export-btn" id="export-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Tierlist als Icons ausgeben</button>
+					<button class="export-btn graphic-export-btn" id="graphic-export-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/><circle cx="5.5" cy="6.5" r=".6" fill="currentColor"/></svg>Grafik als PNG / PDF</button>
+					<div class="export-output" id="export-output" hidden>
+						<label class="sr-only" for="export-text">Tierlist zum Kopieren</label>
+						<textarea class="export-text" id="export-text" readonly></textarea>
+						<button class="copy-btn" id="copy-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren</button>
+					</div>
+					<div class="tier-legend" aria-label="Bewertungsrichtungen">
+						<div class="legend-row"><span class="legend-icon">🏆</span><span>Top Tier</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>RECHTS</span></div>
+						<div class="legend-row"><span class="legend-icon">🔥</span><span>Second Tier</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>HOCH</span></div>
+						<div class="legend-row"><span class="legend-icon">🙂</span><span>Third Tier</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
+						<div class="legend-row"><span class="legend-icon">💀</span><span>Bottom Tier</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
+					</div>
+					<div class="notice">Audio-Previews sind kurze Spotify-Clips (falls verfügbar). Ein Login ist zum Abspielen nicht nötig. Browser können automatisches Abspielen blockieren.</div>
+				</section>
+			</aside>
+		</section>
+		<footer class="footer">Sortiert nach Bauchgefühl <span>✳</span> gespeichert nur in deiner Session</footer>
+	</main>
+	<audio id="audio-player" preload="none"></audio>
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<dialog class="graphic-dialog" id="graphic-dialog" aria-labelledby="graphic-dialog-title">
+		<div class="graphic-dialog-shell">
+			<header class="graphic-dialog-head">
+				<div><h2 id="graphic-dialog-title">Deine Tierlist als Grafik</h2><p>Albumcover, Songtitel und Tier-Icons als Bild oder PDF exportieren.</p></div>
+				<button class="graphic-close" id="graphic-dialog-close" type="button" aria-label="Vorschau schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+			</header>
+			<div class="graphic-preview" id="graphic-preview"><canvas id="tierlist-canvas" aria-label="Vorschau der Tierlist-Grafik"></canvas></div>
+			<div class="graphic-actions">
+				<button class="graphic-action" id="download-pdf-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9l5 5 5-5M4 16v5h16v-5"/></svg>PDF herunterladen</button>
+				<button class="graphic-action primary" id="download-png-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9l5 5 5-5M4 16v5h16v-5"/></svg>PNG herunterladen</button>
+			</div>
+		</div>
+	</dialog>
+
+	<script>
+		// Bewertungen und Playlist bleiben ausschließlich im Arbeitsspeicher dieser Seite.
+		const TIERS = {
+			left: { icon: "💀", name: "Bottom Tier" },
+			up: { icon: "🔥", name: "Second Tier" },
+			down: { icon: "🙂", name: "Third Tier" },
+			right: { icon: "🏆", name: "Top Tier" }
+		};
+
+		const demoTracks = [
+			{ name: "Midnight City", artists: ["M83"], album: "Hurry Up, We're Dreaming", image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=900&q=85", preview: null },
+			{ name: "The Less I Know The Better", artists: ["Tame Impala"], album: "Currents", image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=85", preview: null },
+			{ name: "Electric Feel", artists: ["MGMT"], album: "Oracular Spectacular", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=85", preview: null },
+			{ name: "Bad Habit", artists: ["Steve Lacy"], album: "Gemini Rights", image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85", preview: null },
+			{ name: "Dreams", artists: ["Fleetwood Mac"], album: "Rumours", image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=85", preview: null },
+			{ name: "Bags", artists: ["Clairo"], album: "Immunity", image: "https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?auto=format&fit=crop&w=900&q=85", preview: null }
+		];
+
+		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
+		const elements = Object.fromEntries([
+			"playlist-form", "playlist-url", "access-token", "demo-button", "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast"
+		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
+
+		function setStatus(message, type = "") {
+			elements.status.textContent = message;
+			elements.status.className = `status ${type}`;
+		}
+
+		function showToast(message) {
+			elements.toast.textContent = message;
+			elements.toast.classList.add("show");
+			clearTimeout(state.toastTimer);
+			state.toastTimer = setTimeout(() => elements.toast.classList.remove("show"), 2200);
+		}
+
+		function parsePlaylistId(value) {
+			const input = value.trim();
+			const uriMatch = input.match(/^spotify:playlist:([a-zA-Z0-9]+)$/);
+			if (uriMatch) return uriMatch[1];
+			try {
+				const url = new URL(input);
+				if (!["open.spotify.com", "www.open.spotify.com"].includes(url.hostname)) return null;
+				return url.pathname.match(/^\/playlist\/([a-zA-Z0-9]+)/)?.[1] ?? null;
+			} catch {
+				return null;
+			}
+		}
+
+		function normalizeTrack(item) {
+			const track = item?.track;
+			if (!track || track.is_local || !track.name) return null;
+			return {
+				name: track.name,
+				artists: (track.artists || []).map(artist => artist.name).filter(Boolean),
+				album: track.album?.name || "",
+				image: track.album?.images?.[0]?.url || "",
+				preview: track.preview_url || null
+			};
+		}
+
+		async function fetchPlaylist(playlistId, token) {
+			const tracks = [];
+			let next = `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100&fields=next,items(track(name,artists(name),album(name,images(url)),preview_url,is_local))`;
+			while (next) {
+				const response = await fetch(next, { headers: { Authorization: `Bearer ${token}` } });
+				if (!response.ok) {
+					if (response.status === 401) throw new Error("Token ungültig oder abgelaufen. Erstelle einen neuen Spotify-Token.");
+					if (response.status === 403) throw new Error("Spotify verweigert den Zugriff. Prüfe App-Zugriff und Playlist-Sichtbarkeit.");
+					if (response.status === 404) throw new Error("Playlist nicht gefunden oder nicht öffentlich verfügbar.");
+					throw new Error(`Spotify API antwortet mit HTTP ${response.status}.`);
+				}
+				const page = await response.json();
+				tracks.push(...(page.items || []).map(normalizeTrack).filter(Boolean));
+				next = page.next;
+			}
+			return tracks;
+		}
+
+		function stopAudio() {
+			elements.audioPlayer.pause();
+			elements.audioPlayer.currentTime = 0;
+			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
+		}
+
+		function setTracks(tracks, label) {
+			stopAudio();
+			state.tracks = tracks;
+			state.ratings = new Map();
+			state.currentIndex = 0;
+			elements.exportOutput.hidden = true;
+			elements.playlistUrl.blur();
+			setStatus(`${label} · ${tracks.length} ${tracks.length === 1 ? "Track" : "Tracks"} bereit.`, "success");
+			render();
+			if (elements.autoPreview.checked) playPreview();
+		}
+
+		function currentTrack() {
+			return state.tracks[state.currentIndex] || null;
+		}
+
+		function render() {
+			const track = currentTrack();
+			const rated = state.ratings.size;
+			const total = state.tracks.length;
+			elements.ratedCount.textContent = `${rated} / ${total}`;
+			elements.exportCount.textContent = `${rated} ${rated === 1 ? "Track" : "Tracks"}`;
+			elements.progressFill.style.width = `${total ? rated / total * 100 : 0}%`;
+			elements.ratingControls.querySelectorAll("button").forEach(button => button.disabled = !track);
+			if (!total) {
+				elements.trackPosition.textContent = "Noch keine Playlist";
+			} else if (!track) {
+				elements.trackPosition.textContent = `${total} / ${total} bewertet`;
+			} else {
+				elements.trackPosition.textContent = `${state.currentIndex + 1} / ${total} · ${rated} bewertet`;
+			}
+			elements.cardEmpty.classList.toggle("visible", total > 0 && !track);
+			elements.artworkWrap.hidden = !track;
+			elements.songInfo.hidden = !track;
+			elements.previewButton.disabled = !track || !track.preview;
+			if (!track) {
+				elements.songCard.classList.toggle("finished", total > 0);
+				if (!total) {
+					elements.songTitle.textContent = "Dein nächster Lieblingssong?";
+					elements.songArtists.textContent = "Importiere eine Playlist oder starte mit der Demo";
+					elements.artworkWrap.hidden = false;
+					elements.songInfo.hidden = false;
+					elements.cardEmpty.classList.remove("visible");
+					elements.artwork.hidden = true;
+					elements.artFallback.hidden = false;
+					elements.artFallback.textContent = "♪";
+					elements.previewButton.disabled = true;
+				} else {
+					elements.artwork.hidden = true;
+					elements.artFallback.hidden = true;
+					stopAudio();
+				}
+				return;
+			}
+			elements.artwork.alt = `${track.album ? `${track.album} – ` : ""}Cover`;
+			elements.artwork.src = track.image || "";
+			elements.artwork.hidden = !track.image;
+			elements.artFallback.hidden = Boolean(track.image);
+			elements.artFallback.textContent = track.name.slice(0, 1).toUpperCase();
+			elements.artwork.onerror = () => {
+				elements.artwork.hidden = true;
+				elements.artFallback.hidden = false;
+			};
+			elements.songTitle.textContent = track.name;
+			elements.songArtists.textContent = track.artists.join(", ") || "Unbekannter Interpret";
+			elements.previewButton.disabled = !track.preview;
+			elements.previewButton.innerHTML = track.preview
+				? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>'
+				: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6m0-6-6 6"/></svg><span>Keine Preview verfügbar</span>';
+			elements.songCard.classList.remove("finished");
+			stopAudio();
+		}
+
+		async function playPreview() {
+			const track = currentTrack();
+			if (!track?.preview) {
+				setStatus("Für diesen Track ist keine Audio-Preview verfügbar.");
+				return;
+			}
+			if (elements.audioPlayer.src === track.preview && !elements.audioPlayer.paused) {
+				stopAudio();
+				return;
+			}
+			elements.audioPlayer.src = track.preview;
+			try {
+				await elements.audioPlayer.play();
+				elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg><span>Preview pausieren</span>';
+				setStatus("Preview läuft.", "success");
+			} catch (error) {
+				if (error.name === "NotAllowedError") {
+					setStatus("Autoplay wurde vom Browser blockiert. Starte die Preview mit dem Button auf der Karte.");
+				} else {
+					setStatus("Die Preview konnte nicht abgespielt werden. Der Clip ist eventuell nicht mehr verfügbar.");
+				}
+			}
+		}
+
+		function rate(direction) {
+			if (!currentTrack()) return;
+			state.ratings.set(state.currentIndex, direction);
+			stopAudio();
+			const next = state.tracks.findIndex((_, index) => !state.ratings.has(index));
+			state.currentIndex = next < 0 ? state.tracks.length : next;
+			render();
+			if (elements.autoPreview.checked && currentTrack()) playPreview();
+			if (!currentTrack()) setStatus("Fertig! Deine Tierlist ist bereit zum Exportieren.", "success");
+		}
+
+		function exportRatings() {
+			const lines = [...state.ratings.entries()].map(([index, direction]) => {
+				const track = state.tracks[index];
+				return `${TIERS[direction].icon} ${track.name} — ${track.artists.join(", ")}`;
+			});
+			if (!lines.length) {
+				showToast("Bewerte erst ein paar Songs.");
+				return;
+			}
+			elements.exportText.value = lines.join("\n");
+			elements.exportOutput.hidden = false;
+			elements.exportText.focus();
+			elements.exportText.select();
+		}
+
+		const GRAPHIC_TIERS = [
+			{ direction: "right", color: "#ff7b82", label: "Top Tier" },
+			{ direction: "up", color: "#ffbd79", label: "Second Tier" },
+			{ direction: "down", color: "#ffe184", label: "Third Tier" },
+			{ direction: "left", color: "#e7ee8b", label: "Bottom Tier" }
+		];
+
+		function loadCanvasImage(url) {
+			return new Promise(resolve => {
+				if (!url) return resolve(null);
+				const image = new Image();
+				const timeout = setTimeout(() => {
+					image.src = "";
+					resolve(null);
+				}, 7000);
+				image.crossOrigin = "anonymous";
+				image.onload = () => { clearTimeout(timeout); resolve(image); };
+				image.onerror = () => { clearTimeout(timeout); resolve(null); };
+				image.src = url;
+			});
+		}
+
+		function wrapCanvasText(context, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+			const words = String(text || "").split(/\s+/);
+			const lines = [];
+			let line = "";
+			for (const word of words) {
+				const candidate = line ? `${line} ${word}` : word;
+				if (line && context.measureText(candidate).width > maxWidth) {
+					lines.push(line);
+					line = word;
+				} else {
+					line = candidate;
+				}
+			}
+			if (line) lines.push(line);
+			const visible = lines.slice(0, maxLines);
+			if (lines.length > maxLines) {
+				let last = visible[maxLines - 1];
+				while (last.length && context.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+				visible[maxLines - 1] = `${last}…`;
+			}
+			visible.forEach((value, index) => context.fillText(value, x, y + index * lineHeight));
+		}
+
+		function fitGraphicDialog(posterWidth) {
+			elements.graphicDialog.style.width = `${Math.min(window.innerWidth * 0.96, Math.max(460, posterWidth + 32))}px`;
+		}
+		window.addEventListener("resize", () => {
+			if (elements.graphicDialog.open) fitGraphicDialog(parseFloat(elements.tierlistCanvas.style.width));
+		});
+
+		async function renderGraphicTierlist() {
+			const ratedTracks = state.tracks
+				.map((track, index) => ({ track, direction: state.ratings.get(index) }))
+				.filter(item => item.direction);
+			if (!ratedTracks.length) throw new Error("Bewerte erst ein paar Songs.");
+
+			const groups = GRAPHIC_TIERS.map(tier => ({
+				...tier,
+				tracks: ratedTracks.filter(item => item.direction === tier.direction)
+			}));
+			const images = await Promise.all(ratedTracks.map(item => loadCanvasImage(item.track.image)));
+			const imageByTrack = new Map(ratedTracks.map((item, index) => [item.track, images[index]]));
+			const canvas = elements.tierlistCanvas;
+			const context = canvas.getContext("2d");
+			const pixelRatio = 3;
+			const headerHeight = 126;
+			const labelWidth = 202;
+			const tileSize = 148;
+			const tileGap = 12;
+			const widestTier = Math.max(1, ...groups.map(group => group.tracks.length));
+			const width = labelWidth + 48 + widestTier * tileSize + (widestTier - 1) * tileGap;
+			const rowHeight = tileSize + 28;
+			const height = headerHeight + groups.length * rowHeight;
+			canvas.width = width * pixelRatio;
+			canvas.height = height * pixelRatio;
+			canvas.style.width = `${width}px`;
+			fitGraphicDialog(width);
+			context.scale(pixelRatio, pixelRatio);
+
+			context.fillStyle = "#171a17";
+			context.fillRect(0, 0, canvas.width, canvas.height);
+			context.fillStyle = "#1ed760";
+			context.font = "500 15px 'DM Mono', monospace";
+			context.fillText("UNHINGED  /  YOUR PLAYLIST, YOUR CALL", 42, 42);
+			context.fillStyle = "#f2f3ed";
+			context.font = "700 34px 'Space Grotesk', sans-serif";
+			context.fillText("DEINE TIERLIST", 42, 88);
+			context.fillStyle = "#9da39a";
+			context.font = "500 15px 'DM Sans', sans-serif";
+			context.textAlign = "right";
+			context.fillText(`${ratedTracks.length} ${ratedTracks.length === 1 ? "TRACK" : "TRACKS"} BEWERTET`, width - 42, 70);
+			context.textAlign = "left";
+
+			let rowY = headerHeight;
+			groups.forEach(group => {
+				context.fillStyle = "#202320";
+				context.fillRect(0, rowY, width, rowHeight);
+				context.fillStyle = group.color;
+				context.fillRect(0, rowY, labelWidth, rowHeight);
+				context.fillStyle = "#151715";
+				context.font = "700 35px 'DM Sans', sans-serif";
+				context.fillText(TIERS[group.direction].icon, 28, rowY + 78);
+				context.font = "700 20px 'Space Grotesk', sans-serif";
+				context.fillText(group.label, 28, rowY + 113);
+
+				if (!group.tracks.length) {
+					context.fillStyle = "#737970";
+					context.font = "500 16px 'DM Sans', sans-serif";
+					context.fillText("Noch keine Songs in diesem Tier", labelWidth + 28, rowY + 83);
+				} else {
+					group.tracks.forEach((item, index) => {
+						const x = labelWidth + 24 + index * (tileSize + tileGap);
+						const y = rowY + 14;
+						const cover = imageByTrack.get(item.track);
+						context.save();
+						context.beginPath();
+						context.roundRect(x, y, tileSize, tileSize, 7);
+						context.clip();
+						if (cover) {
+							context.drawImage(cover, x, y, tileSize, tileSize);
+						} else {
+							context.fillStyle = "#39453a";
+							context.fillRect(x, y, tileSize, tileSize);
+							context.fillStyle = "#e5eee4";
+							context.font = "700 38px 'Space Grotesk', sans-serif";
+							context.textAlign = "center";
+							context.fillText(item.track.name.slice(0, 1).toUpperCase(), x + tileSize / 2, y + 67);
+							context.textAlign = "left";
+						}
+						context.fillStyle = "rgba(255, 255, 255, .9)";
+						context.fillRect(x, y + tileSize - 64, tileSize, 64);
+						context.fillStyle = "#171a17";
+						context.font = "700 13px 'DM Sans', sans-serif";
+						wrapCanvasText(context, item.track.name, x + 8, y + tileSize - 45, tileSize - 16, 15, 2);
+						context.fillStyle = "#4d554c";
+						context.font = "500 11px 'DM Sans', sans-serif";
+						wrapCanvasText(context, item.track.artists.join(", ") || "Unbekannter Interpret", x + 8, y + tileSize - 9, tileSize - 16, 13, 1);
+						context.restore();
+					});
+				}
+				context.strokeStyle = "#080908";
+				context.lineWidth = 1;
+				context.beginPath();
+				context.moveTo(0, rowY + rowHeight);
+				context.lineTo(width, rowY + rowHeight);
+				context.stroke();
+				rowY += rowHeight;
+			});
+		}
+
+		function canvasToBlob(canvas, type, quality) {
+			return new Promise((resolve, reject) => {
+				try {
+					canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Die Grafik konnte nicht erstellt werden.")), type, quality);
+				} catch (error) {
+					reject(error);
+				}
+			});
+		}
+
+		function downloadBlob(blob, filename) {
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = filename;
+			link.click();
+			setTimeout(() => URL.revokeObjectURL(url), 1000);
+		}
+
+		async function createPdfBlob(canvas) {
+			const imageBlob = await canvasToBlob(canvas, "image/jpeg", 0.98);
+			const imageBytes = new Uint8Array(await imageBlob.arrayBuffer());
+			const encoder = new TextEncoder();
+			const pageWidth = 841.89;
+			const pageHeight = pageWidth * canvas.height / canvas.width;
+			const stream = `q\n${pageWidth.toFixed(2)} 0 0 ${pageHeight.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+			const parts = [];
+			const offsets = [0];
+			let byteOffset = 0;
+			const append = bytes => { parts.push(bytes); byteOffset += bytes.length; };
+			const appendText = text => append(encoder.encode(text));
+			appendText("%PDF-1.4\n");
+			const addObject = (number, chunks) => {
+				offsets[number] = byteOffset;
+				appendText(`${number} 0 obj\n`);
+				chunks.forEach(chunk => typeof chunk === "string" ? appendText(chunk) : append(chunk));
+				appendText("\nendobj\n");
+			};
+			addObject(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+			addObject(2, ["<< /Type /Pages /Kids [3 0 R] /Count 1 >>"]);
+			const pageDictionary = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWidth.toFixed(2) + " " + pageHeight.toFixed(2) + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>";
+			addObject(3, [pageDictionary]);
+			const imageDictionary = "<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + imageBytes.length + " >>\nstream\n";
+			addObject(4, [imageDictionary, imageBytes, "\nendstream"]);
+			addObject(5, ["<< /Length " + encoder.encode(stream).length + " >>\nstream\n" + stream + "endstream"]);
+			const xrefOffset = byteOffset;
+			appendText(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+			for (let index = 1; index < offsets.length; index++) appendText(`${String(offsets[index]).padStart(10, "0")} 00000 n \n`);
+			appendText(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+			return new Blob(parts, { type: "application/pdf" });
+		}
+
+		elements.playlistForm.addEventListener("submit", async event => {
+			event.preventDefault();
+			const playlistId = parsePlaylistId(elements.playlistUrl.value);
+			if (!playlistId) {
+				setStatus("Das sieht nicht nach einem Spotify-Playlist-Link oder einer Playlist-URI aus.", "error");
+				return;
+			}
+			const token = elements.accessToken.value.trim();
+			if (!token) {
+				setStatus("Für den Spotify-Import brauchst du ein OAuth-Token. Teste die App bis dahin mit „Demo ausprobieren“.", "error");
+				return;
+			}
+			const submit = elements.playlistForm.querySelector("button[type=submit]");
+			submit.disabled = true;
+			submit.textContent = "Lädt …";
+			setStatus("Playlist wird von Spotify geladen …");
+			try {
+				const tracks = await fetchPlaylist(playlistId, token);
+				if (!tracks.length) throw new Error("In dieser Playlist wurden keine abspielbaren Tracks gefunden.");
+				setTracks(tracks, "Spotify-Playlist geladen");
+			} catch (error) {
+				setStatus(error.message || "Playlist konnte nicht geladen werden.", "error");
+			} finally {
+				submit.disabled = false;
+				submit.innerHTML = '<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden';
+			}
+		});
+
+		elements.demoButton.addEventListener("click", () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist"));
+		elements.ratingControls.addEventListener("click", event => {
+			const button = event.target.closest("button[data-direction]");
+			if (button && !button.disabled) rate(button.dataset.direction);
+		});
+		elements.previewButton.addEventListener("click", playPreview);
+		elements.audioPlayer.addEventListener("ended", () => {
+			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
+		});
+		elements.audioPlayer.addEventListener("error", () => setStatus("Die Preview konnte nicht geladen werden. Vielleicht ist sie nicht mehr verfügbar."));
+		elements.autoPreview.addEventListener("change", () => {
+			if (elements.autoPreview.checked && currentTrack()) playPreview();
+			else stopAudio();
+		});
+		elements.exportButton.addEventListener("click", exportRatings);
+		elements.graphicExportButton.addEventListener("click", async () => {
+			try {
+				if (!state.ratings.size) throw new Error("Bewerte erst ein paar Songs.");
+				elements.graphicDialog.showModal();
+				elements.graphicExportButton.disabled = true;
+				await renderGraphicTierlist();
+				elements.graphicPreview.scrollTop = 0;
+			} catch (error) {
+				if (elements.graphicDialog.open) elements.graphicDialog.close();
+				showToast(error.message || "Die Grafik konnte nicht erstellt werden.");
+			} finally {
+				elements.graphicExportButton.disabled = false;
+			}
+		});
+		elements.graphicDialogClose.addEventListener("click", () => elements.graphicDialog.close());
+		elements.graphicDialog.addEventListener("click", event => {
+			if (event.target === elements.graphicDialog) elements.graphicDialog.close();
+		});
+		elements.downloadPngButton.addEventListener("click", async () => {
+			try {
+				const blob = await canvasToBlob(elements.tierlistCanvas, "image/png");
+				downloadBlob(blob, "unhinged-tierlist.png");
+				showToast("PNG-Tierlist heruntergeladen.");
+			} catch (error) {
+				showToast(error.message || "PNG-Export fehlgeschlagen.");
+			}
+		});
+		elements.downloadPdfButton.addEventListener("click", async () => {
+			try {
+				const blob = await createPdfBlob(elements.tierlistCanvas);
+				downloadBlob(blob, "unhinged-tierlist.pdf");
+				showToast("PDF-Tierlist heruntergeladen.");
+			} catch (error) {
+				showToast(error.message || "PDF-Export fehlgeschlagen.");
+			}
+		});
+		elements.copyButton.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(elements.exportText.value);
+				showToast("Tierlist kopiert.");
+			} catch {
+				elements.exportText.focus();
+				elements.exportText.select();
+				document.execCommand("copy");
+				showToast("Tierlist kopiert.");
+			}
+		});
+
+		// Pfeiltasten bewerten, solange kein Textfeld den Fokus hat.
+		document.addEventListener("keydown", event => {
+			if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+			const directions = { ArrowLeft: "left", ArrowUp: "up", ArrowDown: "down", ArrowRight: "right" };
+			const direction = directions[event.key];
+			if (direction && currentTrack()) {
+				event.preventDefault();
+				rate(direction);
+			}
+		});
+
+		// Pointer Events ermöglichen dieselbe Swipe-Erkennung für Maus und Touch.
+		const card = elements.songCard;
+		card.addEventListener("pointerdown", event => {
+			if (!currentTrack() || event.target.closest("button")) return;
+			state.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+			card.setPointerCapture(event.pointerId);
+			card.classList.add("dragging");
+		});
+		card.addEventListener("pointermove", event => {
+			if (!state.pointerStart || state.pointerStart.id !== event.pointerId) return;
+			const dx = event.clientX - state.pointerStart.x;
+			const dy = event.clientY - state.pointerStart.y;
+			card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 22}deg)`;
+			const direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+			document.querySelectorAll(".swipe-overlay").forEach(overlay => overlay.style.opacity = overlay.id === `overlay-${direction}` ? Math.min(.95, Math.max(Math.abs(dx), Math.abs(dy)) / 100) : 0);
+		});
+		function finishSwipe(event) {
+			if (!state.pointerStart || state.pointerStart.id !== event.pointerId) return;
+			const dx = event.clientX - state.pointerStart.x;
+			const dy = event.clientY - state.pointerStart.y;
+			state.pointerStart = null;
+			card.classList.remove("dragging");
+			card.style.transform = "";
+			document.querySelectorAll(".swipe-overlay").forEach(overlay => overlay.style.opacity = 0);
+			if (Math.max(Math.abs(dx), Math.abs(dy)) > 75) rate(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down"));
+		}
+		card.addEventListener("pointerup", finishSwipe);
+		card.addEventListener("pointercancel", finishSwipe);
+	</script>
+</body>
+</html>
