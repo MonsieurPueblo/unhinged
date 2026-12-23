@@ -249,7 +249,7 @@
 				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
 			</div>
 		</section>
-		<p class="api-note">Spotify benötigt für Playlist-Daten ein OAuth-Token. Hier eingefügte Tokens bleiben nur in diesem Tab und werden nicht gespeichert. <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">Spotify Web API</a></p>
+		<p class="api-note">Spotify benötigt für Playlist-Daten ein OAuth-Token und gibt Songs nur für eigene oder gemeinsame Playlists frei. Hier eingefügte Tokens bleiben nur in diesem Tab und werden nicht gespeichert. <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">Spotify Web API</a></p>
 
 		<section class="workspace" aria-label="Playlist bewerten">
 			<div class="deck-column">
@@ -374,8 +374,8 @@
 			}
 		}
 
-		function normalizeTrack(item) {
-			const track = item?.track;
+		function normalizeTrack(entry) {
+			const track = entry?.item;
 			if (!track || track.is_local || !track.name) return null;
 			return {
 				name: track.name,
@@ -388,12 +388,12 @@
 
 		async function fetchPlaylist(playlistId, token) {
 			const tracks = [];
-			let next = `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100&fields=next,items(track(name,artists(name),album(name,images(url)),preview_url,is_local))`;
+			let next = `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/items?limit=100&fields=next,items(item(name,artists(name),album(name,images(url)),preview_url,is_local))`;
 			while (next) {
 				const response = await fetch(next, { headers: { Authorization: `Bearer ${token}` } });
 				if (!response.ok) {
 					if (response.status === 401) throw new Error("Token ungültig oder abgelaufen. Erstelle einen neuen Spotify-Token.");
-					if (response.status === 403) throw new Error("Spotify verweigert den Zugriff. Prüfe App-Zugriff und Playlist-Sichtbarkeit.");
+					if (response.status === 403) throw new Error("Spotify verweigert den Zugriff. Songs gibt es nur für Playlists, die dir gehören oder an denen du mitarbeitest.");
 					if (response.status === 404) throw new Error("Playlist nicht gefunden oder nicht öffentlich verfügbar.");
 					throw new Error(`Spotify API antwortet mit HTTP ${response.status}.`);
 				}
