@@ -833,12 +833,16 @@
 			}
 			if (line) lines.push(line);
 			const visible = lines.slice(0, maxLines);
-			if (lines.length > maxLines) {
-				let last = visible[maxLines - 1];
-				while (last.length && context.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
-				visible[maxLines - 1] = `${last}…`;
-			}
-			visible.forEach((value, index) => context.fillText(value, x, y + index * lineHeight));
+			visible.forEach((value, index) => {
+				// Auch ein einzelnes überlanges Wort oder weggefallene Zeilen werden abgeschnitten.
+				let text = value;
+				const cut = context.measureText(value).width > maxWidth || (index === maxLines - 1 && lines.length > maxLines);
+				if (cut) {
+					while (text.length && context.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);
+					text = `${text}…`;
+				}
+				context.fillText(text, x, y + index * lineHeight);
+			});
 		}
 
 		function fitGraphicDialog(posterWidth) {
@@ -934,13 +938,13 @@
 							context.textAlign = "left";
 						}
 						context.fillStyle = "rgba(255, 255, 255, .9)";
-						context.fillRect(x, y + tileSize - 64, tileSize, 64);
+						context.fillRect(x, y + tileSize - 68, tileSize, 68);
 						context.fillStyle = "#171a17";
-						context.font = "700 13px 'DM Sans', sans-serif";
-						wrapCanvasText(context, item.track.name, x + 8, y + tileSize - 45, tileSize - 16, 15, 2);
+						context.font = "700 15px 'DM Sans', sans-serif";
+						wrapCanvasText(context, item.track.name, x + 8, y + tileSize - 49, tileSize - 16, 17, 2);
 						context.fillStyle = "#4d554c";
-						context.font = "500 11px 'DM Sans', sans-serif";
-						wrapCanvasText(context, item.track.artists.join(", ") || "Unbekannter Interpret", x + 8, y + tileSize - 9, tileSize - 16, 13, 1);
+						context.font = "500 13px 'DM Sans', sans-serif";
+						wrapCanvasText(context, item.track.artists.join(", ") || "Unbekannter Interpret", x + 8, y + tileSize - 9, tileSize - 16, 15, 1);
 						context.restore();
 					});
 				}
