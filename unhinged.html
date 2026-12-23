@@ -462,6 +462,11 @@
 			};
 		}
 
+		async function fetchPlaylistName(playlistId, token) {
+			const response = await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}?fields=name`, { headers: { Authorization: `Bearer ${token}` } });
+			return response.ok ? (await response.json()).name : "";
+		}
+
 		async function fetchPlaylist(playlistId, token) {
 			const tracks = [];
 			let next = `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/items?limit=100&fields=next,items(item(name,artists(name),album(name,images(url)),preview_url,is_local))`;
@@ -489,8 +494,9 @@
 			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
 		}
 
-		function setTracks(tracks, label) {
+		function setTracks(tracks, label, title) {
 			stopAudio();
+			state.title = title || "Deine Tierlist";
 			state.tracks = tracks;
 			state.ratings = new Map();
 			state.currentIndex = 0;
@@ -679,7 +685,7 @@
 			const canvas = elements.tierlistCanvas;
 			const context = canvas.getContext("2d");
 			const pixelRatio = 3;
-			const headerHeight = 126;
+			const headerHeight = 138;
 			const labelWidth = 202;
 			const tileSize = 148;
 			const tileGap = 12;
@@ -700,12 +706,18 @@
 			context.fillText("UNHINGED  /  YOUR PLAYLIST, YOUR CALL", 42, 42);
 			context.fillStyle = "#f2f3ed";
 			context.font = "700 34px 'Space Grotesk', sans-serif";
-			context.fillText("DEINE TIERLIST", 42, 88);
+			const titleWidth = width - 84;
+			let titleSize = 34;
+			context.font = `700 ${titleSize}px 'Space Grotesk', sans-serif`;
+			while (titleSize > 22 && context.measureText(state.title).width > titleWidth) {
+				context.font = `700 ${--titleSize}px 'Space Grotesk', sans-serif`;
+			}
+			let title = state.title;
+			while (title.length > 1 && context.measureText(title === state.title ? title : `${title}…`).width > titleWidth) title = title.slice(0, -1);
+			context.fillText(title === state.title ? title : `${title}…`, 42, 88);
 			context.fillStyle = "#9da39a";
 			context.font = "500 15px 'DM Sans', sans-serif";
-			context.textAlign = "right";
-			context.fillText(`${ratedTracks.length} ${ratedTracks.length === 1 ? "TRACK" : "TRACKS"} BEWERTET`, width - 42, 70);
-			context.textAlign = "left";
+			context.fillText(`${ratedTracks.length} ${ratedTracks.length === 1 ? "TRACK" : "TRACKS"} BEWERTET`, 42, 116);
 
 			let rowY = headerHeight;
 			groups.forEach(group => {
@@ -833,9 +845,10 @@
 			submit.textContent = "Lädt …";
 			setStatus("Playlist wird von Spotify geladen …");
 			try {
-				const tracks = await fetchPlaylist(playlistId, await getSpotifyToken());
+				const token = await getSpotifyToken();
+				const [tracks, name] = await Promise.all([fetchPlaylist(playlistId, token), fetchPlaylistName(playlistId, token).catch(() => "")]);
 				if (!tracks.length) throw new Error("In dieser Playlist wurden keine abspielbaren Tracks gefunden.");
-				setTracks(tracks, "Spotify-Playlist geladen");
+				setTracks(tracks, "Spotify-Playlist geladen", name);
 			} catch (error) {
 				setStatus(error.message || "Playlist konnte nicht geladen werden.", "error");
 			} finally {
@@ -850,7 +863,7 @@
 		});
 		updateSpotifyButton();
 		finishSpotifyLogin();
-		elements.demoButton.addEventListener("click", () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist"));
+		elements.demoButton.addEventListener("click", () => setTracks(demoTracks.map(track => ({ ...track, artists: [...track.artists] })), "Demo-Playlist", "Demo-Playlist"));
 		elements.ratingControls.addEventListener("click", event => {
 			const button = event.target.closest("button[data-direction]");
 			if (button && !button.disabled) rate(button.dataset.direction);
