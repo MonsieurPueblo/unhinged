@@ -908,10 +908,22 @@
 				context.fillStyle = group.color;
 				context.fillRect(0, rowY, labelWidth, rowHeight);
 				context.fillStyle = "#151715";
-				context.font = "700 35px 'DM Sans', sans-serif";
-				context.fillText(TIERS[group.direction].icon, 28, rowY + 78);
-				context.font = "700 20px 'Space Grotesk', sans-serif";
-				context.fillText(group.label, 28, rowY + 113);
+				const icon = TIERS[group.direction].icon;
+				const iconFont = "700 35px 'DM Sans', sans-serif";
+				const labelFont = "700 20px 'Space Grotesk', sans-serif";
+				const labelGap = 16;
+				context.textAlign = "center";
+				context.font = iconFont;
+				const iconSize = context.measureText(icon);
+				context.font = labelFont;
+				const labelSize = context.measureText(group.label);
+				const iconHeight = iconSize.actualBoundingBoxAscent + iconSize.actualBoundingBoxDescent;
+				const blockHeight = iconHeight + labelGap + labelSize.actualBoundingBoxAscent + labelSize.actualBoundingBoxDescent;
+				const blockTop = rowY + (rowHeight - blockHeight) / 2;
+				context.fillText(group.label, labelWidth / 2, blockTop + iconHeight + labelGap + labelSize.actualBoundingBoxAscent);
+				context.font = iconFont;
+				context.fillText(icon, labelWidth / 2, blockTop + iconSize.actualBoundingBoxAscent);
+				context.textAlign = "left";
 
 				if (!group.tracks.length) {
 					context.fillStyle = "#737970";
