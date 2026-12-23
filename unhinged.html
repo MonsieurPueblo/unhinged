@@ -141,9 +141,8 @@
 		.export-text { width: 100%; min-height: 125px; resize: vertical; padding: 11px; border: 1px solid var(--line); border-radius: 6px; color: #e1e5de; background: #111411; font: 12px/1.65 "DM Mono", monospace; }
 		.copy-btn { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; border: 1px solid #424942; border-radius: 5px; background: transparent; font-size: 12px; }
 		.tier-legend { display: grid; gap: 1px; margin-top: 24px; overflow: hidden; border-radius: 7px; background: #080908; }
-		.legend-row { display: grid; grid-template-columns: 110px 1fr; min-height: 58px; background: #202320; }
-		.legend-tier { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #151715; background: var(--tier); font: 700 12px var(--display); }
-		.legend-row .legend-icon { font-size: 20px; line-height: 1; }
+		.legend-row { display: grid; grid-template-columns: 110px 1fr; min-height: 48px; background: #202320; }
+		.legend-tier { display: flex; align-items: center; justify-content: center; color: #151715; background: var(--tier); font: 700 13px var(--display); }
 		.legend-row .legend-key { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #9da39a; font: 10px "DM Mono", monospace; }
 		.legend-key .arrow-icon { width: 13px; height: 13px; }
 		.notice { margin-top: 18px; padding: 11px 12px; border-left: 2px solid #62715e; color: #90978e; background: rgba(255, 255, 255, .025); font-size: 10px; line-height: 1.6; }
@@ -303,10 +302,10 @@
 						<button class="copy-btn" id="copy-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren</button>
 					</div>
 					<div class="tier-legend" aria-label="Bewertungsrichtungen">
-						<div class="legend-row" data-tier="right"><span class="legend-tier"><span class="legend-icon">🤩</span>Krocha</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>RECHTS</span></div>
-						<div class="legend-row" data-tier="up"><span class="legend-tier"><span class="legend-icon">🔥</span>Leiwand</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>HOCH</span></div>
-						<div class="legend-row" data-tier="down"><span class="legend-tier"><span class="legend-icon">😐</span>Basst scho</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
-						<div class="legend-row" data-tier="left"><span class="legend-tier"><span class="legend-icon">💩</span>Gschissn</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
+						<div class="legend-row" data-tier="right"><span class="legend-tier">Krocha</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>RECHTS</span></div>
+						<div class="legend-row" data-tier="up"><span class="legend-tier">Leiwand</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>HOCH</span></div>
+						<div class="legend-row" data-tier="down"><span class="legend-tier">Basst scho</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>RUNTER</span></div>
+						<div class="legend-row" data-tier="left"><span class="legend-tier">Gschissn</span><span class="legend-key"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>LINKS</span></div>
 					</div>
 					<div class="notice">30-Sekunden-Previews: über Spotify, in der Demo über iTunes.</div>
 				</section>
@@ -912,22 +911,12 @@
 				context.fillStyle = group.color;
 				context.fillRect(0, rowY, labelWidth, rowHeight);
 				context.fillStyle = "#151715";
-				const icon = TIERS[group.direction].icon;
-				const iconFont = "700 35px 'DM Sans', sans-serif";
-				const labelFont = "700 20px 'Space Grotesk', sans-serif";
-				const labelGap = 16;
+				context.font = "700 20px 'Space Grotesk', sans-serif";
 				context.textAlign = "center";
-				context.font = iconFont;
-				const iconSize = context.measureText(icon);
-				context.font = labelFont;
-				const labelSize = context.measureText(group.label);
-				const iconHeight = iconSize.actualBoundingBoxAscent + iconSize.actualBoundingBoxDescent;
-				const blockHeight = iconHeight + labelGap + labelSize.actualBoundingBoxAscent + labelSize.actualBoundingBoxDescent;
-				const blockTop = rowY + (rowHeight - blockHeight) / 2;
-				context.fillText(group.label, labelWidth / 2, blockTop + iconHeight + labelGap + labelSize.actualBoundingBoxAscent);
-				context.font = iconFont;
-				context.fillText(icon, labelWidth / 2, blockTop + iconSize.actualBoundingBoxAscent);
+				context.textBaseline = "middle";
+				context.fillText(group.label, labelWidth / 2, rowY + rowHeight / 2);
 				context.textAlign = "left";
+				context.textBaseline = "alphabetic";
 
 				if (!group.tracks.length) {
 					context.fillStyle = "#737970";
