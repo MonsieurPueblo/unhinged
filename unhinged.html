@@ -200,7 +200,8 @@
 			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
 			.deck-column { width: 100%; }
-			.song-card { width: min(100%, 420px); }
+			/* Die Ränder neben der Karte bleiben frei, damit man dort scrollen kann, ohne zu swipen. */
+			.song-card { width: min(100% - 56px, 420px); }
 			.deck-heading, .rating-controls { width: min(100%, 420px); }
 			/* "Deine Session" steht über der Karte, damit die Preview-Einstellung gleich sichtbar ist. */
 			.side-panel { display: contents; }
@@ -1234,6 +1235,16 @@
 		elements.autoPreview.addEventListener("change", () => {
 			if (elements.autoPreview.checked && currentTrack() && !elements.songCard.classList.contains("locked")) playPreview();
 			else stopAudio();
+		});
+		// Tastensperre, App- oder Tabwechsel machen die Seite unsichtbar.
+		document.addEventListener("visibilitychange", () => {
+			if (!document.hidden) return;
+			if (!elements.audioPlayer.paused || spotifyPlayback) stopAudio();
+			// Der eingebettete Player lässt sich nur stoppen, indem man ihn neu lädt.
+			if (elements.spotifyEmbed.dataset.uri) {
+				elements.spotifyEmbed.dataset.uri = "";
+				updateSpotifyEmbed(currentTrack());
+			}
 		});
 		elements.exportButton.addEventListener("click", exportRatings);
 		elements.graphicExportButton.addEventListener("click", async () => {
