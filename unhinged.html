@@ -81,9 +81,13 @@
 		.deck-heading { display: flex; align-items: center; justify-content: space-between; max-width: 440px; margin: 0 auto 13px; color: var(--muted); font: 11px "DM Mono", monospace; letter-spacing: .07em; text-transform: uppercase; }
 		.progress-track { width: 105px; height: 3px; overflow: hidden; border-radius: 3px; background: #353a34; }
 		.progress-fill { width: 0; height: 100%; background: var(--green); transition: width .3s ease; }
-		.song-card { position: relative; width: min(100%, 440px); min-height: 490px; margin: auto; padding: 17px; overflow: hidden; border: 1px solid #323832; border-radius: 11px; background: linear-gradient(150deg, #242824, #171a17 65%); box-shadow: 0 24px 70px rgba(0, 0, 0, .28); touch-action: none; user-select: none; cursor: grab; transform: translateX(0) rotate(0); transition: transform .18s ease, opacity .18s ease; }
+		.song-card { position: relative; width: min(100%, 440px); min-height: 490px; margin: auto; padding: 17px; overflow: hidden; border: 1px solid #323832; border-radius: 11px; background: linear-gradient(150deg, #242824, #171a17 65%); box-shadow: 0 24px 70px rgba(0, 0, 0, .28); user-select: none; cursor: grab; transform: translateX(0) rotate(0); transition: transform .18s ease, opacity .18s ease; }
 		.song-card.dragging { transition: none; cursor: grabbing; }
-		.song-card.locked { touch-action: auto; cursor: pointer; }
+		/* Nur die Mitte fängt Wischgesten ab; an den Rändern der Karte scrollt die Seite. */
+		.swipe-zone { position: absolute; z-index: 1; top: 0; bottom: 0; left: 44px; right: 44px; touch-action: none; }
+		.song-card.finished .swipe-zone { display: none; }
+		.preview-btn, .spotify-link, .spotify-embed { position: relative; z-index: 1; }
+		.song-card.locked { cursor: pointer; }
 		.start-overlay { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 16px; border: 0; background: rgba(16, 18, 16, .72); text-align: center; cursor: pointer; }
 		.song-card.locked .start-overlay { display: flex; }
 		.start-overlay:focus-visible { outline-offset: -6px; }
@@ -200,8 +204,7 @@
 			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
 			.deck-column { width: 100%; }
-			/* Die Ränder neben der Karte bleiben frei, damit man dort scrollen kann, ohne zu swipen. */
-			.song-card { width: min(100% - 56px, 420px); }
+			.song-card { width: min(100%, 420px); }
 			.deck-heading, .rating-controls { width: min(100%, 420px); }
 			/* "Deine Session" steht über der Karte, damit die Preview-Einstellung gleich sichtbar ist. */
 			.side-panel { display: contents; }
@@ -275,6 +278,7 @@
 			<div class="deck-column">
 				<div class="deck-heading"><span id="track-position">Noch keine Playlist</span><span class="progress-track" aria-hidden="true"><span class="progress-fill" id="progress-fill"></span></span></div>
 				<article class="song-card" id="song-card" aria-label="Aktueller Song">
+					<div class="swipe-zone" aria-hidden="true"></div>
 					<div class="artwork-wrap" id="artwork-wrap">
 						<img class="artwork" id="artwork" alt="Albumcover" draggable="false" hidden>
 						<div class="art-fallback" id="art-fallback" hidden aria-hidden="true">♪</div>
@@ -1310,6 +1314,7 @@
 		const card = elements.songCard;
 		card.addEventListener("pointerdown", event => {
 			if (!currentTrack() || event.target.closest("button")) return;
+			if (event.pointerType === "touch" && !event.target.classList.contains("swipe-zone")) return;
 			state.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
 			card.setPointerCapture(event.pointerId);
 			card.classList.add("dragging");
