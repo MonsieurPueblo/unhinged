@@ -88,8 +88,18 @@
 		.song-card.finished .swipe-zone { display: none; }
 		.preview-btn, .spotify-link, .spotify-embed { position: relative; z-index: 1; }
 		.song-card.locked { cursor: pointer; }
-		.start-overlay { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 16px; border: 0; background: rgba(16, 18, 16, .72); text-align: center; cursor: pointer; }
-		.song-card.locked .start-overlay { display: flex; }
+		.start-overlay { position: absolute; inset: 0; z-index: 2; display: none; width: 100%; padding: 0; border: 0; background: rgba(16, 18, 16, .72); text-align: center; cursor: pointer; }
+		.song-card.locked .start-overlay, .song-card.swipe-hint .start-overlay { display: block; }
+		/* So groß wie das Artwork (17px Innenabstand der Karte), damit alles darauf zentriert ist. */
+		.start-content { position: absolute; top: 17px; right: 17px; left: 17px; display: flex; aspect-ratio: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+		/* Nach dem Start bleibt nur die Hand an ihrem Platz; Wischen und Tippen gehen hindurch. */
+		.song-card.swipe-hint .start-overlay { background: transparent; pointer-events: none; }
+		.song-card.swipe-hint .start-content > span { visibility: hidden; }
+		.swipe-hand { flex: none; width: 96px; height: 96px; color: var(--ink); filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 10px #000); }
+		@media (prefers-reduced-motion: no-preference) {
+			.swipe-hand path:first-child { animation: swipe-hand 1.6s ease-in-out infinite; }
+		}
+		@keyframes swipe-hand { 0%, 100% { transform: translateX(-30px); } 50% { transform: translateX(30px); } }
 		.start-overlay:focus-visible { outline-offset: -6px; }
 		.start-title { font: 700 30px var(--display); }
 		.start-hint { color: var(--green); font-size: 16px; font-weight: 700; }
@@ -300,10 +310,18 @@
 						<p>Alle Tracks haben sind gerated. Exportiere deine Tierlist oder lade die nächste Playlist.</p>
 					</div>
 					<button class="start-overlay" id="start-overlay" type="button">
+						<span class="start-content">
 						<span class="start-title">Click to start</span>
 						<span class="start-note">Mach die Audio-Preview an</span> 
+						<svg class="swipe-hand" viewBox="0 0 800 800" fill="currentColor" aria-hidden="true">
+							<path d="M567.7,458.6l-83.6-13.1V299.5c0-34.7-28.2-62.9-62.9-62.9h-0.9c-34.7,0-62.9,28.2-62.9,62.9v234.4l-86.5-37.1c-17.4-7.4-37.2-5.7-52.9,4.7c-15.8,10.4-25.2,27.9-25.2,46.8v0.8c0,16,6.9,31.3,18.8,41.9l145.8,129.6v63c0,9,7.3,16.3,16.3,16.3s16.3-7.3,16.3-16.3v-70.3c0-4.7-2-9.1-5.5-12.2L233.3,566.7c-5-4.4-7.9-10.8-7.9-17.5v-0.8c0-8,3.8-15.2,10.5-19.6c6.7-4.4,14.8-5.1,22.2-2l109.2,46.8c1,0.4,2.1,0.8,3.1,1c1.6,0.3,3.3,0.4,4.9,0.2c0.2,0,0.4-0.1,0.7-0.1c0.3,0,0.6-0.1,0.9-0.1c0.3-0.1,0.6-0.1,1-0.2c0.2,0,0.4-0.1,0.5-0.1c0.4-0.1,0.7-0.2,1-0.4c0.1-0.1,0.3-0.1,0.4-0.2c0.3-0.1,0.7-0.3,1-0.4c0.2-0.1,0.3-0.1,0.5-0.2c0.3-0.1,0.6-0.3,0.8-0.5c0.2-0.1,0.4-0.2,0.5-0.3c0.2-0.2,0.5-0.3,0.7-0.5c0.2-0.2,0.4-0.3,0.6-0.5c0.2-0.1,0.4-0.3,0.5-0.5c0.2-0.2,0.4-0.4,0.7-0.6c0.2-0.2,0.3-0.3,0.4-0.5c0.2-0.2,0.4-0.4,0.6-0.7c0.2-0.2,0.3-0.4,0.4-0.6c0.2-0.2,0.3-0.4,0.5-0.7c0.2-0.3,0.4-0.6,0.6-0.9c0.1-0.1,0.2-0.3,0.3-0.4c0.8-1.4,1.4-3,1.7-4.6c0.2-1.1,0.3-2.2,0.3-3.3V299.5c0-16.7,13.6-30.3,30.3-30.3h0.9c16.7,0,30.3,13.6,30.3,30.3V456c0,0.6,0,1.2,0.1,1.8c-0.9,8.5,5.1,16.4,13.7,17.7l97.5,15.3c0.1,0,0.2,0,0.2,0c59,8.4,103.5,59.6,103.5,119.2v1.7c0,27.6-6.7,55.1-19.5,79.5l-44.2,84.9c-4.2,8-1.1,17.8,6.9,22c2.4,1.3,5,1.8,7.5,1.8c5.9,0,11.6-3.2,14.5-8.8l44.2-84.9c15.1-29.1,23.1-61.8,23.1-94.6v-1.7c0-36.8-13.3-72.5-37.5-100.3C637.5,482,604.1,463.8,567.7,458.6z"/>
+							<path d="M217.8,386.8c2.5,0,5-0.6,7.3-1.7c5.5-2.8,9-8.4,9-14.6v-64.7H305c9,0,16.3-7.3,16.3-16.3c0-9-7.3-16.3-16.3-16.3h-70.9v-64.7c0-6.2-3.5-11.8-9-14.6c-5.5-2.8-12.1-2.2-17,1.5l-109,81c-4.1,3.1-6.6,7.9-6.6,13.1c0,5.2,2.4,10,6.6,13.1l109,81C210.9,385.7,214.3,386.8,217.8,386.8z M201.5,338l-65.4-48.6l65.4-48.6L201.5,338L201.5,338z"/>
+							<path d="M734,276.4l-109-81c-4.9-3.7-11.5-4.2-17-1.5c-5.5,2.8-9,8.4-9,14.6v64.7h-70.9c-9,0-16.3,7.3-16.3,16.3c0,9,7.3,16.3,16.3,16.3H599v64.7c0,6.2,3.5,11.8,9,14.6c2.3,1.2,4.8,1.7,7.3,1.7c3.4,0,6.9-1.1,9.7-3.2l109-81c4.1-3.1,6.6-7.9,6.6-13.1S738.1,279.4,734,276.4z M631.6,338v-97.2l65.4,48.6L631.6,338z"/>
+							<path d="M414.6,0c-5.2,0-10,2.4-13.1,6.6l-81,109c-2.1,2.9-3.2,6.3-3.2,9.7c0,2.5,0.6,5,1.7,7.3c2.8,5.5,8.4,9,14.6,9h64.7v70.9c0,9,7.3,16.3,16.3,16.3c9,0,16.3-7.3,16.3-16.3v-70.9h64.7c6.2,0,11.8-3.5,14.6-9c2.8-5.5,2.2-12.1-1.5-17l-81-109C424.6,2.4,419.8,0,414.6,0z M414.6,43.6l48.6,65.4H366L414.6,43.6z"/>
+						</svg>
 						<span class="start-note">und fang an zu <span class="start-hint">swipen!</span></span>
 						<span class="start-note">Tierlist gibts danach</span>
+						</span>
 					</button>
 				</article>
 				<div class="rating-controls" id="rating-controls" aria-label="Song bewerten">
@@ -323,7 +341,7 @@
 					<div class="status" id="status" role="status" aria-live="polite">Deine Bewertungen bleiben nur während dieser Sitzung erhalten.</div>
 				</section>				
 				<section class="side-section" id="verdict">
-					<h2 class="side-title">Dein Urteil <span class="count" id="export-count">0 Tracks</span></h2>
+					<h2 class="side-title">Dein Rating <span class="count" id="export-count">0 Tracks</span></h2>
 					<button class="export-btn" id="export-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Tierlist als Text ausgeben</button>
 					<button class="export-btn graphic-export-btn" id="graphic-export-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/><circle cx="5.5" cy="6.5" r=".6" fill="currentColor"/></svg>Grafik als PNG / PDF</button>
 					<div class="export-output" id="export-output" hidden>
@@ -755,6 +773,8 @@
 			elements.playlistUrl.blur();
 			// Gesperrt, damit Scrollen über die Karte nicht versehentlich bewertet.
 			elements.songCard.classList.add("locked");
+			elements.songCard.classList.remove("swipe-hint");
+			elements.startOverlay.disabled = false;
 			state.readyMessage = `${label} ${separator} ${tracks.length} ${unit}${tracks.length === 1 ? "" : "s"} bereit.`;
 			setStatus(state.readyMessage, "success");
 			render();
@@ -911,7 +931,7 @@
 
 		function rate(direction, offset) {
 			if (!currentTrack()) return;
-			elements.songCard.classList.remove("locked");
+			elements.songCard.classList.remove("locked", "swipe-hint");
 			flyAway(direction, offset);
 			state.ratings.set(state.currentIndex, direction);
 			stopAudio();
@@ -1231,7 +1251,8 @@
 		});
 		elements.previewButton.addEventListener("click", playPreview);
 		elements.startOverlay.addEventListener("click", () => {
-			elements.songCard.classList.remove("locked");
+			elements.songCard.classList.replace("locked", "swipe-hint");
+			elements.startOverlay.disabled = true;
 			if (elements.autoPreview.checked) playPreview();
 		});
 		elements.audioPlayer.addEventListener("ended", stopAudio);
