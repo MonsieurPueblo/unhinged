@@ -57,7 +57,11 @@
 		h1 span { color: var(--green); }
 		.intro p { max-width: 490px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.65; }
 
-		.import-panel { max-width: 780px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(25, 28, 25, .92); }
+		.import-panel { position: relative; max-width: 780px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(25, 28, 25, .92); }
+		.import-result { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; border: 1px solid var(--green); border-radius: inherit; color: var(--green); background: rgba(16, 18, 16, .97); font: 700 18px var(--display); text-align: center; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility .25s; pointer-events: none; }
+		.import-result span { color: var(--ink); font: 13px/1.5 var(--font); }
+		.import-result.failed { border-color: #ff9685; color: #ff9685; }
+		.import-result.show { visibility: visible; opacity: 1; }
 		.import-row { display: flex; gap: 10px; }
 		.playlist-input { flex: 1; min-width: 0; height: 48px; padding: 0 15px; border: 1px solid #3a403a; border-radius: 7px; color: var(--ink); background: #111411; }
 		.playlist-input::placeholder { color: #777e76; }
@@ -128,6 +132,7 @@
 
 		.side-panel { padding-top: 4px; }
 		.side-section + .side-section { margin-top: 30px; }
+		#verdict { scroll-margin-top: 16px; }
 		.side-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font: 700 14px var(--display); }
 		.side-title .count { color: var(--muted); font: 11px "DM Mono", monospace; }
 		.auto-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 15px; border-bottom: 1px solid var(--line); color: #d7dbd5; font-size: 12px; }
@@ -194,11 +199,13 @@
 			.demo-btn, .spotify-btn { align-self: flex-start; }
 			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
-			.deck-column, .side-panel { width: 100%; }
+			.deck-column { width: 100%; }
 			.song-card { width: min(100%, 420px); }
 			.deck-heading, .rating-controls { width: min(100%, 420px); }
-			.side-panel { display: grid; grid-template-columns: 1fr; }
-			.side-section + .side-section { margin-top: 23px; }
+			/* "Deine Session" steht über der Karte, damit die Preview-Einstellung gleich sichtbar ist. */
+			.side-panel { display: contents; }
+			.side-section { width: 100%; }
+			.side-section:first-child { order: -1; width: min(100%, 420px); align-self: center; }
 			.footer { margin-top: 47px; }
 		}
 		@media (max-width: 380px) {
@@ -259,6 +266,7 @@
 				<input id="csv-input" type="file" accept=".csv,text/csv" hidden>
 				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
 			</div>
+			<div class="import-result" id="import-result" role="status"></div>
 		</section>
 		<p class="api-note">Ohne Anmeldung: Playlist auf <a href="https://exportify.app/" target="_blank" rel="noreferrer">exportify.app</a> als CSV exportieren und hier importieren.<br>Anmeldung nur mit von Stefan freigeschaltetem Konto, für eigene und gemeinsame Playlists.</p>
 
@@ -284,7 +292,7 @@
 					<div class="card-empty" id="card-empty">
 						<span class="done-mark">✓</span>
 						<h2>Playlist durch.</h2>
-						<p>Alle Tracks haben ihr Urteil. Exportiere deine Tierlist oder lade die nächste Playlist.</p>
+						<p>Alle Tracks haben sind gerated. Exportiere deine Tierlist oder lade die nächste Playlist.</p>
 					</div>
 					<button class="start-overlay" id="start-overlay" type="button">
 						<span class="start-title">Click to start</span>
@@ -309,7 +317,7 @@
 					<label class="auto-preview"><span>Auto-Preview</span><span class="switch"><input id="auto-preview" type="checkbox" aria-label="Auto-Preview aktivieren"><span class="switch-track"></span></span></label>
 					<div class="status" id="status" role="status" aria-live="polite">Deine Bewertungen bleiben nur während dieser Sitzung erhalten.</div>
 				</section>				
-				<section class="side-section">
+				<section class="side-section" id="verdict">
 					<h2 class="side-title">Dein Urteil <span class="count" id="export-count">0 Tracks</span></h2>
 					<button class="export-btn" id="export-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Tierlist als Text ausgeben</button>
 					<button class="export-btn graphic-export-btn" id="graphic-export-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/><circle cx="5.5" cy="6.5" r=".6" fill="currentColor"/></svg>Grafik als PNG / PDF</button>
@@ -334,7 +342,7 @@
 	<dialog class="graphic-dialog" id="graphic-dialog" aria-labelledby="graphic-dialog-title">
 		<div class="graphic-dialog-shell">
 			<header class="graphic-dialog-head">
-				<div><h2 id="graphic-dialog-title">Deine Tierlist als Grafik</h2><p>Albumcover, Songtitel und Tier-Icons als Bild oder PDF exportieren.</p></div>
+				<div><h2 id="graphic-dialog-title">Deine (falsche) Meinung als Tierlist</h2><p>Albumcover, Songtitel und Artist in Tierlist als Bild oder PDF exportieren.</p></div>
 				<button class="graphic-close" id="graphic-dialog-close" type="button" aria-label="Vorschau schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 			</header>
 			<div class="graphic-preview" id="graphic-preview"><canvas id="tierlist-canvas" aria-label="Vorschau der Tierlist-Grafik"></canvas></div>
@@ -377,7 +385,7 @@
 		// Bewertungen und Playlist bleiben ausschließlich im Arbeitsspeicher dieser Seite.
 		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
 		const elements = Object.fromEntries([
-			"playlist-form", "playlist-url", "spotify-button", "demo-button", "csv-button", "csv-input",  "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link", "spotify-embed", "start-overlay", "preview-source"
+			"playlist-form", "playlist-url", "spotify-button", "demo-button", "csv-button", "csv-input",  "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link", "spotify-embed", "start-overlay", "preview-source", "verdict", "import-result"
 		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
 
 		function setStatus(message, type = "") {
@@ -390,6 +398,22 @@
 			elements.toast.classList.add("show");
 			clearTimeout(state.toastTimer);
 			state.toastTimer = setTimeout(() => elements.toast.classList.remove("show"), 2200);
+		}
+
+		// Ohne Grund ist es eine Erfolgsmeldung, mit Grund ein Fehler.
+		function showImportResult(title, reason = "") {
+			const box = elements.importResult;
+			box.replaceChildren(Object.assign(document.createElement("div"), { textContent: title }));
+			if (reason) box.append(Object.assign(document.createElement("span"), { textContent: reason }));
+			box.classList.toggle("failed", Boolean(reason));
+			box.classList.add("show");
+			clearTimeout(state.importTimer);
+			state.importTimer = setTimeout(() => box.classList.remove("show"), reason ? 4000 : 2200);
+		}
+
+		function importFailed(reason) {
+			setStatus(reason, "error");
+			showImportResult("✕ Import fehlgeschlagen", reason);
 		}
 
 		function parsePlaylistId(value) {
@@ -611,6 +635,7 @@
 			if (spotifyPlayback?.player) spotifyPausing = spotifyPlayback.player.pause().catch(() => {});
 			spotifyPlayback = null;
 			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
+			if (elements.status.textContent.startsWith("Preview läuft")) setStatus(state.readyMessage, "success");
 		}
 
 		function connectSpotifyPlayer() {
@@ -715,7 +740,7 @@
 			}
 		}
 
-		function setTracks(tracks, label, title) {
+		function setTracks(tracks, label, title, separator = "·", unit = "Track") {
 			stopAudio();
 			state.title = title || "Deine Tierlist";
 			state.tracks = tracks;
@@ -725,7 +750,8 @@
 			elements.playlistUrl.blur();
 			// Gesperrt, damit Scrollen über die Karte nicht versehentlich bewertet.
 			elements.songCard.classList.add("locked");
-			setStatus(`${label} · ${tracks.length} ${tracks.length === 1 ? "Track" : "Tracks"} bereit.`, "success");
+			state.readyMessage = `${label} ${separator} ${tracks.length} ${unit}${tracks.length === 1 ? "" : "s"} bereit.`;
+			setStatus(state.readyMessage, "success");
 			render();
 			if (tracks.some(track => track.uri) && readSpotifyTokens() && !spotifyFree) connectSpotifyPlayer().catch(() => {});
 			if (elements.autoPreview.checked) playPreview();
@@ -843,6 +869,8 @@
 				elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg><span>Preview pausieren</span>';
 				setStatus("Preview läuft.", "success");
 			} catch (error) {
+				// Vor dem Start wieder abgebrochen, z. B. Auto-Preview ausgeschaltet.
+				if (error.name === "AbortError") return;
 				if (error.name === "NotAllowedError") {
 					setStatus("Autoplay wurde vom Browser blockiert. Starte die Preview mit dem Button auf der Karte.");
 				} else {
@@ -887,7 +915,18 @@
 			state.currentIndex = next < 0 ? state.tracks.length : next;
 			render();
 			if (elements.autoPreview.checked && currentTrack()) playPreview();
-			if (!currentTrack()) setStatus("Fertig! Deine Tierlist ist bereit zum Exportieren.", "success");
+			if (!currentTrack()) {
+				setStatus("Fertig! Deine Tierlist ist bereit zum Exportieren.", "success");
+				scrollToVerdict();
+			}
+		}
+
+		function scrollToVerdict() {
+			const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			// Erst die letzte Karte wegfliegen lassen.
+			setTimeout(() => {
+				if (!currentTrack()) elements.verdict.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+			}, reduced ? 0 : 400);
 		}
 
 		function exportRatings() {
@@ -1129,12 +1168,11 @@
 			event.preventDefault();
 			const playlistId = parsePlaylistId(elements.playlistUrl.value);
 			if (!playlistId) {
-				setStatus("Das sieht nicht nach einem Spotify-Playlist-Link oder einer Playlist-URI aus.", "error");
+				importFailed("Das sieht nicht nach einem Spotify-Playlist-Link oder einer Playlist-URI aus.");
 				return;
 			}
 			if (!readSpotifyTokens()) {
-				setStatus("Melde dich zuerst mit Spotify an. Zum Testen geht auch „Demo ausprobieren“.", "error");
-				showToast("Bitte melde dich zuerst mit Spotify an.");
+				importFailed("Melde dich zuerst mit Spotify an. Zum Testen geht auch „Demo ausprobieren“.");
 				return;
 			}
 			const submit = elements.playlistForm.querySelector("button[type=submit]");
@@ -1145,9 +1183,11 @@
 				const token = await getSpotifyToken();
 				const [tracks, name] = await Promise.all([fetchPlaylist(playlistId, token), fetchPlaylistName(playlistId, token).catch(() => "")]);
 				if (!tracks.length) throw new Error("In dieser Playlist wurden keine abspielbaren Tracks gefunden.");
-				setTracks(tracks, "Spotify-Playlist geladen", name);
+				setTracks(tracks, `${name || "Spotify-Playlist"} geladen`, name, "-", "Song");
+				elements.playlistUrl.value = "";
+				showImportResult("✓ Playlist erfolgreich geladen");
 			} catch (error) {
-				setStatus(error.message || "Playlist konnte nicht geladen werden.", "error");
+				importFailed(error.message || "Playlist konnte nicht geladen werden.");
 			} finally {
 				submit.disabled = false;
 				submit.innerHTML = '<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden';
@@ -1174,11 +1214,11 @@
 				if (!tracks.length) throw new Error("In der CSV wurden keine Songs gefunden.");
 				// Exportify benennt Dateien wie "december_jam.csv".
 				const title = file.name.replace(/\.csv$/i, "").replace(/_/g, " ").replace(/(^|\s)\p{Ll}/gu, letter => letter.toUpperCase());
-				setTracks(tracks, "CSV importiert", title);
-				showToast(`${tracks.length} Songs importiert.`);
+				setTracks(tracks, `${title} importiert`, title, "-");
+				elements.playlistUrl.value = "";
+				showImportResult("✓ CSV erfolgreich importiert");
 			} catch (error) {
-				showToast(error.message);
-				setStatus(error.message, "error");
+				importFailed(error.message || "Die CSV konnte nicht gelesen werden.");
 			}
 		});
 		elements.ratingControls.addEventListener("click", event => {
@@ -1187,9 +1227,7 @@
 		});
 		elements.previewButton.addEventListener("click", playPreview);
 		elements.startOverlay.addEventListener("click", () => elements.songCard.classList.remove("locked"));
-		elements.audioPlayer.addEventListener("ended", () => {
-			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
-		});
+		elements.audioPlayer.addEventListener("ended", stopAudio);
 		elements.audioPlayer.addEventListener("error", () => setStatus("Die Preview konnte nicht geladen werden. Vielleicht ist sie nicht mehr verfügbar."));
 		elements.autoPreview.addEventListener("change", () => {
 			if (elements.autoPreview.checked && currentTrack()) playPreview();
