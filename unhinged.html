@@ -253,7 +253,7 @@
 				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
 			</div>
 		</section>
-		<p class="api-note">Ohne Anmeldung: Playlist auf <a href="https://exportify.app/" target="_blank" rel="noreferrer">exportify.app</a> als CSV exportieren und hier importieren.<br>Anmeldung nur mit von mir freigeschaltetem Konto, für eigene und gemeinsame Playlists.</p>
+		<p class="api-note">Ohne Anmeldung: Playlist auf <a href="https://exportify.app/" target="_blank" rel="noreferrer">exportify.app</a> als CSV exportieren und hier importieren.<br>Anmeldung nur mit von Stefan freigeschaltetem Konto, für eigene und gemeinsame Playlists.</p>
 
 		<section class="workspace" aria-label="Playlist bewerten">
 			<div class="deck-column">
@@ -811,8 +811,35 @@
 			}
 		}
 
-		function rate(direction) {
+		// Eine Kopie der Karte fliegt weg, darunter liegt sofort der nächste Song.
+		function flyAway(direction, offset = { x: 0, y: 0 }) {
+			if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+			const card = elements.songCard;
+			card.getAnimations().forEach(animation => animation.cancel());
+			card.style.transition = "none";
+			card.style.transform = "";
+			const box = card.getBoundingClientRect();
+			card.style.transition = "";
+			const ghost = card.cloneNode(true);
+			ghost.removeAttribute("id");
+			ghost.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+			ghost.querySelector("iframe")?.removeAttribute("src");
+			ghost.querySelector(`.swipe-overlay.${direction}`).style.opacity = .95;
+			ghost.inert = true;
+			ghost.setAttribute("aria-hidden", "true");
+			Object.assign(ghost.style, { position: "fixed", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: "0", zIndex: "4", pointerEvents: "none" });
+			card.after(ghost);
+			const target = { left: "translate(-130%, 0) rotate(-18deg)", right: "translate(130%, 0) rotate(18deg)", up: "translate(0, -110%)", down: "translate(0, 110%)" }[direction];
+			ghost.animate([
+				{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${offset.x / 22}deg)`, opacity: 1 },
+				{ transform: target, opacity: 0 }
+			], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = () => ghost.remove();
+			card.animate([{ transform: "scale(.95)", opacity: .5 }, { transform: "none", opacity: 1 }], { duration: 250, easing: "ease-out" });
+		}
+
+		function rate(direction, offset) {
 			if (!currentTrack()) return;
+			flyAway(direction, offset);
 			state.ratings.set(state.currentIndex, direction);
 			stopAudio();
 			const next = state.tracks.findIndex((_, index) => !state.ratings.has(index));
@@ -1210,7 +1237,7 @@
 			card.classList.remove("dragging");
 			card.style.transform = "";
 			document.querySelectorAll(".swipe-overlay").forEach(overlay => overlay.style.opacity = 0);
-			if (Math.max(Math.abs(dx), Math.abs(dy)) > 75) rate(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down"));
+			if (Math.max(Math.abs(dx), Math.abs(dy)) > 75) rate(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down"), { x: dx, y: dy });
 		}
 		card.addEventListener("pointerup", finishSwipe);
 		card.addEventListener("pointercancel", finishSwipe);
