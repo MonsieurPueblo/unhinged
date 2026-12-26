@@ -44,7 +44,11 @@
 		}
 
 		.shell { max-width: 1240px; margin: auto; padding: 28px 42px 52px; }
-		.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+		.topbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+		.topbar-actions { display: flex; align-items: center; gap: 16px; }
+		.import-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid #424a42; border-radius: 6px; background: #191c19; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .16s ease; }
+		.import-toggle:hover, .import-toggle[aria-expanded="true"] { border-color: var(--green); }
+		.import-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 		.brand { display: flex; align-items: center; gap: 11px; font: 700 19.8px var(--display); letter-spacing: 0; }
 		.brand-logo { width: 37.4px; height: 37.4px; flex: none; }
 		.session-tag { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 12px "DM Mono", monospace; text-transform: uppercase; }
@@ -57,7 +61,8 @@
 		h1 span { color: var(--green); }
 		.intro p { max-width: 490px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.65; }
 
-		.import-panel { position: relative; max-width: 780px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(25, 28, 25, .92); }
+		.import-panel { position: absolute; z-index: 10; top: calc(100% + 12px); right: 0; width: min(560px, 100%); padding: 18px; border: 1px solid #3a423a; border-radius: 12px; background: #191c19; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .18s ease, visibility .18s; }
+		.import-panel.open { visibility: visible; opacity: 1; transform: none; }
 		.import-result { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; border: 1px solid var(--green); border-radius: inherit; color: var(--green); background: rgba(16, 18, 16, .97); font: 700 18px var(--display); text-align: center; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility .25s; pointer-events: none; }
 		.import-result span { color: var(--ink); font: 13px/1.5 var(--font); }
 		.import-result.failed { border-color: #ff9685; color: #ff9685; }
@@ -73,7 +78,7 @@
 		.spotify-btn { padding: 7px 14px; border: 1px solid var(--green); border-radius: 20px; color: var(--green); background: transparent; font-size: 12px; font-weight: 700; white-space: nowrap; }
 		.demo-btn { padding: 7px 10px; border: 1px solid #424a42; border-radius: 5px; color: var(--ink); background: transparent; font-size: 12px; white-space: nowrap; }
 		.csv-btn { margin-right: auto; }
-		.api-note { max-width: 780px; margin: 10px auto 0; color: #838b82; font-size: 11px; line-height: 1.55; text-align: center; }
+		.api-note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: #838b82; font-size: 11px; line-height: 1.55; }
 		.api-note a { color: #b6c4b5; }
 
 		.workspace { display: grid; grid-template-columns: minmax(0, 440px) 265px; justify-content: center; gap: 62px; align-items: start; max-width: 990px; margin: 62px auto 0; }
@@ -147,8 +152,10 @@
 		.side-panel { padding-top: 4px; }
 		.side-section + .side-section { margin-top: 30px; }
 		#verdict { scroll-margin-top: 16px; }
-		.side-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font: 700 14px var(--display); }
+		.side-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; font: 700 14px var(--display); }
 		.side-title .count { color: var(--muted); font: 11px "DM Mono", monospace; }
+		.playlist-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		#rated-count { flex: none; color: var(--green); }
 		.auto-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 15px; border-bottom: 1px solid var(--line); color: #d7dbd5; font-size: 12px; }
 		.switch { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
 		.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -167,7 +174,7 @@
 		.export-output[hidden] { display: none; }
 		.export-text { width: 100%; min-height: 125px; resize: vertical; padding: 11px; border: 1px solid var(--line); border-radius: 6px; color: #e1e5de; background: #111411; font: 12px/1.65 "DM Mono", monospace; }
 		.copy-btn { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; border: 1px solid #424942; border-radius: 5px; background: transparent; font-size: 12px; }
-		.tier-legend { display: grid; gap: 1px; margin-top: 24px; overflow: hidden; border-radius: 7px; background: #080908; }
+		.tier-legend { display: grid; gap: 1px; margin-bottom: 20px; overflow: hidden; border-radius: 7px; background: #080908; }
 		.legend-row { display: grid; grid-template-columns: 110px 1fr; min-height: 48px; background: #202320; }
 		.legend-tier { display: flex; align-items: center; justify-content: center; color: #151715; background: var(--tier); font: 700 13px var(--display); }
 		.legend-tally { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 7px; padding: 8px 14px; }
@@ -203,20 +210,25 @@
 		}
 		@media (max-width: 650px) {
 			.shell { padding: 18px 16px 32px; }
-			.session-tag { font-size: 10px; }
+			.session-tag { margin-right: 8px; font-size: 10px; }
+			.topbar { gap: 10px; }
+			/* Status über dem Button, beide rechtsbündig. */
+			.topbar-actions { flex-direction: column-reverse; align-items: flex-end; gap: 7px; }
 			.intro { margin: 43px 0 25px; }
 			.intro p { max-width: 360px; font-size: 14px; }
 			.import-panel { padding: 12px; }
 			.import-row { flex-direction: column; }
+			.playlist-input { flex: none; }
 			.primary-btn { width: 100%; }
 			.import-options { flex-direction: column; align-items: stretch; }
 			.demo-btn, .spotify-btn { align-self: flex-start; }
-			.api-note { text-align: left; }
 			.workspace { display: flex; flex-direction: column; gap: 34px; margin-top: 39px; }
 			.deck-column { width: 100%; }
 			.song-card { width: min(100%, 420px); }
 			.deck-heading, .rating-controls { width: min(100%, 420px); }
-			/* "Deine Session" steht über der Karte, damit die Preview-Einstellung gleich sichtbar ist. */
+			.rate-btn { min-height: 48px; }
+			.rate-btn .emoji { display: none; }
+			/* Der Session-Block steht über der Karte, damit die Preview-Einstellung gleich sichtbar ist. */
 			.side-panel { display: contents; }
 			.side-section { width: 100%; }
 			.side-section:first-child { order: -1; width: min(100%, 420px); align-self: center; }
@@ -232,8 +244,41 @@
 			.graphic-actions { padding-inline: 10px; }
 			.graphic-action { flex: 1; padding-inline: 8px; }
 		}
+		.xmas-dialog { width: 100%; height: 100%; max-width: none; max-height: none; padding: 16px; overflow: hidden; border: 0; color: var(--ink); background: transparent; }
+		.xmas-dialog[open] { display: flex; }
+		.xmas-dialog::backdrop { background: rgba(0, 0, 0, .8); backdrop-filter: blur(5px); }
+		.xmas-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+		.xmas-snow span { position: absolute; top: -24px; color: #fff; animation: xmas-fall linear infinite; }
+		.xmas-card { position: relative; width: min(440px, 100%); max-height: 100%; margin: auto; padding: 46px 28px 26px; overflow-y: auto; border: 1px solid #b8474b; border-radius: 14px; background: linear-gradient(180deg, #241a19, #161b17 55%); box-shadow: 0 24px 70px rgba(0, 0, 0, .6), 0 0 40px rgba(255, 90, 95, .18); text-align: center; animation: xmas-pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+		.xmas-card h2 { margin: 12px 0 14px; color: var(--green); font: 700 26px var(--display); }
+		.xmas-card p { margin: 0 0 14px; font-size: 14px; line-height: 1.65; }
+		.xmas-card strong { color: #ff7378; font: 700 17px var(--display); white-space: nowrap; }
+		.xmas-card form { margin-top: 20px; }
+		.xmas-lights { position: absolute; top: 0; right: 18px; left: 18px; display: flex; justify-content: space-between; border-top: 2px solid #3f5a44; }
+		.xmas-lights i { --light: #ff5a5f; width: 9px; height: 14px; border-radius: 50%; background: var(--light); box-shadow: 0 0 12px 2px var(--light); animation: xmas-twinkle 1.5s ease-in-out infinite; }
+		.xmas-lights i:nth-child(3n + 2) { --light: #ffd76a; animation-delay: -.5s; }
+		.xmas-lights i:nth-child(3n) { --light: #1ed760; animation-delay: -1s; }
+		.xmas-deco { display: flex; align-items: flex-end; justify-content: center; gap: 10px; font-size: 26px; line-height: 1; }
+		.xmas-deco span { animation: xmas-hop 1.8s ease-in-out infinite; }
+		.xmas-deco span:nth-child(2) { font-size: 52px; transform-origin: bottom; animation: xmas-sway 2.6s ease-in-out infinite; }
+		.xmas-deco span:last-child { animation-delay: -.9s; }
+		@keyframes xmas-fall { to { transform: translate(30px, calc(100vh + 48px)) rotate(360deg); } }
+		@keyframes xmas-pop { from { opacity: 0; transform: translateY(24px) scale(.9); } }
+		@keyframes xmas-twinkle { 50% { opacity: .3; box-shadow: none; } }
+		@keyframes xmas-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px) rotate(-8deg); } }
+		@keyframes xmas-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+		@media (max-height: 520px) {
+			.xmas-dialog { padding: 8px; }
+			.xmas-card { padding: 24px 24px 12px; }
+			.xmas-deco { display: none; }
+			.xmas-card h2 { margin: 0 0 8px; font-size: 22px; }
+			.xmas-card p { margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+			.xmas-card form { margin-top: 10px; }
+		}
 		@media (prefers-reduced-motion: reduce) {
 			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+			.xmas-snow { display: none; }
+			.xmas-lights i, .xmas-deco span { animation: none !important; }
 		}
 	</style>
 </head>
@@ -259,7 +304,28 @@
 				</svg>
 				unhinged
 			</div>
-			<div class="session-tag" id="session-tag">Demo only</div>
+			<div class="topbar-actions">
+				<button class="import-toggle" id="import-toggle" type="button" aria-expanded="false" aria-controls="import-menu">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 18H20M22 18H20M20 18V16M20 18V20M2 11H20M2 17H14M2 5H20"/></svg>
+					Import
+				</button>
+				<div class="session-tag" id="session-tag">Demo only</div>
+			</div>
+			<section class="import-panel" id="import-menu" aria-label="Playlist importieren">
+				<form class="import-row" id="playlist-form">
+					<label class="sr-only" for="playlist-url">Spotify-Playlist-Link</label>
+					<input class="playlist-input" id="playlist-url" type="url" placeholder="Spotify-Playlist-Link einfügen …" autocomplete="url">
+					<button class="primary-btn" type="submit"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden</button>
+				</form>
+				<div class="import-options">
+					<button class="spotify-btn" id="spotify-button" type="button">Mit Spotify anmelden</button>
+					<button class="demo-btn csv-btn" id="csv-button" type="button">CSV importieren</button>
+					<input id="csv-input" type="file" accept=".csv,text/csv" hidden>
+					<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+				</div>
+				<p class="api-note">Ohne Anmeldung: Playlist auf <a href="https://exportify.app/" target="_blank" rel="noreferrer">exportify.app</a> als CSV exportieren und hier importieren.<br>Anmeldung nur mit von Stefan freigeschaltetem Konto, für eigene und gemeinsame Playlists.</p>
+				<div class="import-result" id="import-result" role="status"></div>
+			</section>
 		</header>
 
 		<section class="intro" aria-labelledby="page-title">
@@ -267,22 +333,6 @@
 			<h1 id="page-title">We listen and we <s>don't</s> <span>judge.</span></h1>
 			<p>Track für Track. Von Krocha bis gschissn.</p>
 		</section>
-
-		<section class="import-panel" aria-label="Playlist importieren">
-			<form class="import-row" id="playlist-form">
-				<label class="sr-only" for="playlist-url">Spotify-Playlist-Link</label>
-				<input class="playlist-input" id="playlist-url" type="url" placeholder="Spotify-Playlist-Link einfügen …" autocomplete="url">
-				<button class="primary-btn" type="submit"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12 5l7 7-7 7"/></svg>Playlist laden</button>
-			</form>
-			<div class="import-options">
-				<button class="spotify-btn" id="spotify-button" type="button">Mit Spotify anmelden</button>
-				<button class="demo-btn csv-btn" id="csv-button" type="button">CSV importieren</button>
-				<input id="csv-input" type="file" accept=".csv,text/csv" hidden>
-				<button class="demo-btn" id="demo-button" type="button">Demo ausprobieren<svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
-			</div>
-			<div class="import-result" id="import-result" role="status"></div>
-		</section>
-		<p class="api-note">Ohne Anmeldung: Playlist auf <a href="https://exportify.app/" target="_blank" rel="noreferrer">exportify.app</a> als CSV exportieren und hier importieren.<br>Anmeldung nur mit von Stefan freigeschaltetem Konto, für eigene und gemeinsame Playlists.</p>
 
 		<section class="workspace" aria-label="Playlist bewerten">
 			<div class="deck-column">
@@ -335,13 +385,19 @@
 
 			<aside class="side-panel" aria-label="Fortschritt und Export">
 				<section class="side-section">
-					<h2 class="side-title">Deine Session <span class="count" id="rated-count">0 / 0</span></h2>
-					<div class="notice" id="preview-source">30-Sekunden-Previews von Spotify.</div>
+					<h2 class="side-title"><span class="playlist-name" id="playlist-name">Deine Session</span><span class="count" id="rated-count">0 / 0</span></h2>
+					<!-- <div class="notice" id="preview-source">30-Sekunden-Previews von Spotify.</div> -->
 					<label class="auto-preview"><span>Auto-Preview</span><span class="switch"><input id="auto-preview" type="checkbox" aria-label="Auto-Preview aktivieren" checked><span class="switch-track"></span></span></label>
 					<div class="status" id="status" role="status" aria-live="polite">Deine Bewertungen bleiben nur während dieser Sitzung erhalten.</div>
 				</section>				
 				<section class="side-section" id="verdict">
 					<h2 class="side-title">Dein Rating <span class="count" id="export-count">0 Tracks</span></h2>
+					<div class="tier-legend" aria-label="Songs pro Tier">
+						<div class="legend-row" data-tier="right"><span class="legend-tier">Krocha</span><span class="legend-tally" role="img"></span></div>
+						<div class="legend-row" data-tier="up"><span class="legend-tier">Leiwand</span><span class="legend-tally" role="img"></span></div>
+						<div class="legend-row" data-tier="down"><span class="legend-tier">Basst scho</span><span class="legend-tally" role="img"></span></div>
+						<div class="legend-row" data-tier="left"><span class="legend-tier">Gschissn</span><span class="legend-tally" role="img"></span></div>
+					</div>
 					<button class="export-btn" id="export-button" type="button"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Tierlist als Text ausgeben</button>
 					<button class="export-btn graphic-export-btn" id="graphic-export-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/><circle cx="5.5" cy="6.5" r=".6" fill="currentColor"/></svg>Grafik als PNG / PDF</button>
 					<div class="export-output" id="export-output" hidden>
@@ -349,17 +405,25 @@
 						<textarea class="export-text" id="export-text" readonly></textarea>
 						<button class="copy-btn" id="copy-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Kopieren</button>
 					</div>
-					<div class="tier-legend" aria-label="Songs pro Tier">
-						<div class="legend-row" data-tier="right"><span class="legend-tier">Krocha</span><span class="legend-tally" role="img"></span></div>
-						<div class="legend-row" data-tier="up"><span class="legend-tier">Leiwand</span><span class="legend-tally" role="img"></span></div>
-						<div class="legend-row" data-tier="down"><span class="legend-tier">Basst scho</span><span class="legend-tally" role="img"></span></div>
-						<div class="legend-row" data-tier="left"><span class="legend-tier">Gschissn</span><span class="legend-tally" role="img"></span></div>
-					</div>
 				</section>
 			</aside>
 		</section>
 		<footer class="footer">Sortiert nach Gusto <span>✳</span> gespeichert nur in deiner Session</footer>
 	</main>
+
+	<dialog class="xmas-dialog" id="xmas-dialog" aria-labelledby="xmas-title" aria-describedby="xmas-text">
+		<div class="xmas-snow" aria-hidden="true"></div>
+		<div class="xmas-card">
+			<div class="xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+			<div class="xmas-deco" aria-hidden="true"><span>🎁</span><span>🎄</span><span>🎁</span></div>
+			<h2 id="xmas-title">Dear Friends!</h2>
+			<div id="xmas-text">
+				<p>Sich gegenseitig Playlists zu erstellen ist etwas ganz besonderes! Noch besonderer ist es, wenn man dabei seinen gegenüber für seinen scheiß Musikgeschmack judgen kann.</p>
+				<p>In diesem Sinne. Judged meinen Dezember Jam und <strong>Merry Crisis!</strong></p>
+			</div>
+			<form method="dialog"><button class="primary-btn" autofocus>Los geht's</button></form>
+		</div>
+	</dialog>
 	<audio id="audio-player" preload="none"></audio>
 	<div class="toast" id="toast" role="status" aria-live="polite"></div>
 	<dialog class="graphic-dialog" id="graphic-dialog" aria-labelledby="graphic-dialog-title">
@@ -408,7 +472,7 @@
 		// Bewertungen und Playlist bleiben ausschließlich im Arbeitsspeicher dieser Seite.
 		const state = { tracks: [], ratings: new Map(), currentIndex: 0, pointerStart: null, toastTimer: null };
 		const elements = Object.fromEntries([
-			"playlist-form", "playlist-url", "spotify-button", "demo-button", "csv-button", "csv-input",  "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link", "spotify-embed", "start-overlay", "preview-source", "verdict", "import-result"
+			"playlist-form", "playlist-url", "spotify-button", "demo-button", "csv-button", "csv-input",  "track-position", "progress-fill", "song-card", "artwork-wrap", "artwork", "art-fallback", "song-info", "song-title", "song-artists", "preview-button", "card-empty", "rating-controls", "rated-count", "export-count", "status", "auto-preview", "export-button", "graphic-export-button", "graphic-dialog", "graphic-dialog-close", "graphic-preview", "tierlist-canvas", "download-png-button", "download-pdf-button", "export-output", "export-text", "copy-button", "audio-player", "toast", "session-tag", "spotify-link", "spotify-embed", "start-overlay", "preview-source", "verdict", "import-result", "import-toggle", "import-menu", "playlist-name", "xmas-dialog"
 		].map(id => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)]));
 
 		function setStatus(message, type = "") {
@@ -423,6 +487,19 @@
 			state.toastTimer = setTimeout(() => elements.toast.classList.remove("show"), 2200);
 		}
 
+		// Scrollt Karte und Bewertungsbuttons in die Bildschirmmitte. Passt beides nicht hinein, zählt die Oberkante der Karte.
+		function centerDeck() {
+			const top = elements.songCard.getBoundingClientRect().top;
+			const height = elements.ratingControls.getBoundingClientRect().bottom - top;
+			const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			window.scrollBy({ top: top - Math.max(0, (window.innerHeight - height) / 2), behavior: reduced ? "auto" : "smooth" });
+		}
+
+		function setImportMenu(open) {
+			elements.importMenu.classList.toggle("open", open);
+			elements.importToggle.setAttribute("aria-expanded", open);
+		}
+
 		// Ohne Grund ist es eine Erfolgsmeldung, mit Grund ein Fehler.
 		function showImportResult(title, reason = "") {
 			const box = elements.importResult;
@@ -431,7 +508,10 @@
 			box.classList.toggle("failed", Boolean(reason));
 			box.classList.add("show");
 			clearTimeout(state.importTimer);
-			state.importTimer = setTimeout(() => box.classList.remove("show"), reason ? 4000 : 2200);
+			state.importTimer = setTimeout(() => {
+				box.classList.remove("show");
+				if (!reason) setImportMenu(false);
+			}, reason ? 4000 : 2200);
 		}
 
 		function importFailed(reason) {
@@ -539,6 +619,8 @@
 			const login = JSON.parse(sessionStorage.getItem("spotifyLogin"));
 			sessionStorage.removeItem("spotifyLogin");
 			history.replaceState(null, "", location.pathname + location.hash);
+			// Nach der Rückkehr steht der Playlist-Link wieder im Menü bereit.
+			setImportMenu(true);
 			try {
 				if (!login || params.get("state") !== login.state) throw new Error("Spotify-Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut.");
 				elements.playlistUrl.value = login.playlist;
@@ -658,7 +740,7 @@
 			if (spotifyPlayback?.player) spotifyPausing = spotifyPlayback.player.pause().catch(() => {});
 			spotifyPlayback = null;
 			elements.previewButton.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg><span>Preview abspielen</span>';
-			if (elements.status.textContent.startsWith("Preview läuft")) setStatus(state.readyMessage, "success");
+			if (elements.status.textContent.startsWith("Preview läuft")) setStatus("");
 		}
 
 		function connectSpotifyPlayer() {
@@ -763,7 +845,7 @@
 			}
 		}
 
-		function setTracks(tracks, label, title, separator = "·", unit = "Track") {
+		function setTracks(tracks, title) {
 			stopAudio();
 			state.title = title || "Deine Tierlist";
 			state.tracks = tracks;
@@ -775,8 +857,8 @@
 			elements.songCard.classList.add("locked");
 			elements.songCard.classList.remove("swipe-hint");
 			elements.startOverlay.disabled = false;
-			state.readyMessage = `${label} ${separator} ${tracks.length} ${unit}${tracks.length === 1 ? "" : "s"} bereit.`;
-			setStatus(state.readyMessage, "success");
+			elements.playlistName.textContent = elements.playlistName.title = state.title;
+			setStatus("");
 			render();
 			if (tracks.some(track => track.uri) && readSpotifyTokens() && !spotifyFree) connectSpotifyPlayer().catch(() => {});
 		}
@@ -805,7 +887,7 @@
 			const rated = state.ratings.size;
 			const total = state.tracks.length;
 			updateTallies();
-			elements.ratedCount.textContent = `${rated} / ${total}`;
+			elements.ratedCount.textContent = total && !rated ? `${total} ${total === 1 ? "Track" : "Tracks"} bereit` : `${rated} / ${total}`;
 			elements.exportCount.textContent = `${rated} ${rated === 1 ? "Track" : "Tracks"}`;
 			elements.progressFill.style.width = `${total ? rated / total * 100 : 0}%`;
 			elements.ratingControls.querySelectorAll("button").forEach(button => button.disabled = !track);
@@ -861,6 +943,7 @@
 
 		// Songs mit Spotify-URI spielt Spotify selbst, sonst zählt die Adresse des Clips.
 		function updatePreviewSource(track) {
+			if (!elements.previewSource) return;
 			const source = /^https:\/\/[^/]+\.apple\.com\//.test(track.preview) ? "iTunes" : "Spotify";
 			elements.previewSource.textContent = track.uri || track.preview
 				? `30-Sekunden-Previews von ${source}.`
@@ -1207,7 +1290,7 @@
 				const token = await getSpotifyToken();
 				const [tracks, name] = await Promise.all([fetchPlaylist(playlistId, token), fetchPlaylistName(playlistId, token).catch(() => "")]);
 				if (!tracks.length) throw new Error("In dieser Playlist wurden keine abspielbaren Tracks gefunden.");
-				setTracks(tracks, `${name || "Spotify-Playlist"} geladen`, name, "-", "Song");
+				setTracks(tracks, name);
 				elements.playlistUrl.value = "";
 				showImportResult("✓ Playlist erfolgreich geladen");
 			} catch (error) {
@@ -1223,11 +1306,40 @@
 			else spotifyLogin();
 		});
 		updateSpotifyButton();
-		const startDemo = () => setTracks(parsePlaylistCsv(document.getElementById("demo-csv").textContent), "Demo-Playlist", "December Jam");
+		const snow = elements.xmasDialog.querySelector(".xmas-snow");
+		for (let i = 0; i < 30; i++) {
+			const flake = document.createElement("span");
+			flake.textContent = "❄\uFE0E";
+			flake.style.cssText = `left: ${Math.random() * 100}%; font-size: ${8 + Math.random() * 14}px; opacity: ${.3 + Math.random() * .6}; animation-duration: ${6 + Math.random() * 7}s; animation-delay: ${-Math.random() * 13}s`;
+			snow.append(flake);
+		}
+		elements.xmasDialog.addEventListener("click", event => {
+			if (event.target === elements.xmasDialog) elements.xmasDialog.close();
+		});
+		// Nach der Spotify-Anmeldung lädt die Seite neu, dann nicht noch einmal grüßen.
+		if (!/[?&](code|error)=/.test(location.search)) elements.xmasDialog.showModal();
+		const startDemo = () => setTracks(parsePlaylistCsv(document.getElementById("demo-csv").textContent), "December Jam");
 		// Vor finishSpotifyLogin, damit dessen Meldung nicht überschrieben wird.
 		startDemo();
 		finishSpotifyLogin();
-		elements.demoButton.addEventListener("click", startDemo);
+		elements.demoButton.addEventListener("click", () => {
+			startDemo();
+			setImportMenu(false);
+		});
+		elements.importToggle.addEventListener("click", () => {
+			clearTimeout(state.importTimer);
+			elements.importResult.classList.remove("show");
+			setImportMenu(!elements.importMenu.classList.contains("open"));
+		});
+		document.addEventListener("click", event => {
+			const path = event.composedPath();
+			if (!path.includes(elements.importMenu) && !path.includes(elements.importToggle)) setImportMenu(false);
+		});
+		document.addEventListener("keydown", event => {
+			if (event.key !== "Escape" || !elements.importMenu.classList.contains("open")) return;
+			setImportMenu(false);
+			elements.importToggle.focus();
+		});
 		elements.csvButton.addEventListener("click", () => elements.csvInput.click());
 		elements.csvInput.addEventListener("change", async () => {
 			const file = elements.csvInput.files[0];
@@ -1238,7 +1350,7 @@
 				if (!tracks.length) throw new Error("In der CSV wurden keine Songs gefunden.");
 				// Exportify benennt Dateien wie "december_jam.csv".
 				const title = file.name.replace(/\.csv$/i, "").replace(/_/g, " ").replace(/(^|\s)\p{Ll}/gu, letter => letter.toUpperCase());
-				setTracks(tracks, `${title} importiert`, title, "-");
+				setTracks(tracks, title);
 				elements.playlistUrl.value = "";
 				showImportResult("✓ CSV erfolgreich importiert");
 			} catch (error) {
@@ -1253,6 +1365,7 @@
 		elements.startOverlay.addEventListener("click", () => {
 			elements.songCard.classList.replace("locked", "swipe-hint");
 			elements.startOverlay.disabled = true;
+			centerDeck();
 			if (elements.autoPreview.checked) playPreview();
 		});
 		elements.audioPlayer.addEventListener("ended", stopAudio);
@@ -1322,7 +1435,7 @@
 
 		// Pfeiltasten bewerten, solange kein Textfeld den Fokus hat.
 		document.addEventListener("keydown", event => {
-			if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+			if (document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
 			const directions = { ArrowLeft: "left", ArrowUp: "up", ArrowDown: "down", ArrowRight: "right" };
 			const direction = directions[event.key];
 			if (direction && currentTrack()) {

@@ -36,7 +36,7 @@ Songs aus einer Playlist spielt Spotify als 30-Sekunden-Ausschnitt ab. Mit Spoti
 
 ## Import ohne Anmeldung (CSV)
 
-Playlist auf [exportify.app](https://exportify.app/) als CSV exportieren (Sprache Deutsch oder Englisch) und über **CSV importieren** laden. Cover und Previews stammen aus der Datei. Das Limit von fünf Konten gilt dafür nicht. Die Demo ist eine solche CSV, eingebettet in `unhinged.html`.
+Playlist auf [exportify.app](https://exportify.app/) als CSV exportieren (Sprache Deutsch oder Englisch) und über **Import → CSV importieren** laden. Cover und Previews stammen aus der Datei. Das Limit von fünf Konten gilt dafür nicht. Die Demo ist eine solche CSV, eingebettet in `unhinged.html`.
 
 ## GitHub-Einstellung
 
