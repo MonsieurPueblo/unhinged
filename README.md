@@ -1,6 +1,6 @@
 # unhinged
 
-Die Website liegt unter <https://monsieurpueblo.github.io/unhinged/> und lässt sich nur mit dem Zugangslink öffnen.
+Die Website liegt öffentlich unter <https://monsieurpueblo.github.io/unhinged/>.
 
 ## Änderungen veröffentlichen
 
@@ -8,17 +8,7 @@ Die Website liegt unter <https://monsieurpueblo.github.io/unhinged/> und lässt 
 python veroeffentlichen.py
 ```
 
-Das verschlüsselt `unhinged.html` nach `docs/index.html` und lädt alles hoch. Nach ein bis zwei Minuten ist die neue Version online. Einmalig nötig: `python -m pip install cryptography`.
-
-## Zugangslink
-
-Der Link steht in `zugangslink.txt`. Diese Datei bleibt auf deinem PC und wird nicht hochgeladen. Wer den Link hat, kommt auf die Seite, auch wenn er ihn nur weitergeleitet bekommen hat.
-
-Alle bisherigen Links sperren und einen neuen erzeugen:
-
-```powershell
-python veroeffentlichen.py --neu
-```
+Das kopiert `unhinged.html` nach `docs/index.html` und lädt alles hoch. Nach ein bis zwei Minuten ist die neue Version online.
 
 ## Spotify-Anmeldung
 
@@ -40,4 +30,4 @@ Playlist auf [exportify.app](https://exportify.app/) als CSV exportieren (Sprach
 
 ## GitHub-Einstellung
 
-Unter **Settings → Pages**: *Deploy from a branch*, Branch `main`, Ordner **`/docs`**. Niemals `/ (root)` wählen, sonst ist die unverschlüsselte `unhinged.html` öffentlich abrufbar.
+Unter **Settings → Pages**: *Deploy from a branch*, Branch `main`, Ordner **`/docs`**.
